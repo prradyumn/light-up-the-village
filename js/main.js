@@ -43,7 +43,7 @@ board.onLight = () => { sound.on_(); flashBulbs(); };
 // ---------- play state ----------
 let L = null, tray = [], selected = null, toggles = 0, tested = new Map(), playing = false, waits = [], lastPred = null, run = 0, busy = 0, idle = 0, nudges = 0;
 const screens = () => document.querySelectorAll('.screen');
-function show(id) { screens().forEach(s => s.hidden = s.id !== id); playing = id === 's-play'; hideHand(); stage.classList.toggle('in-play', id === 's-play'); }
+function show(id) { screens().forEach(s => s.hidden = s.id !== id); playing = id === 's-play'; hideHand(); stage.classList.toggle('in-play', id === 's-play'); stage.dataset.screen = id; }
 // Change screen through the circle of light.
 const cut = (fn, at) => lightCut(stage, fn, at);
 
@@ -333,7 +333,7 @@ function openMap(justLit) {
   const nxt = LEVELS.find(l => !progress.done[l.id]); const btn = $('#map-next');
   btn.textContent = nxt ? (doneN ? `Next: ${nxt.title} ›` : `Start: ${nxt.title} ›`) : 'Play again ›'; btn.onclick = () => { sound.unlock(); sound.tap(); const i = LEVELS.indexOf(nxt || LEVELS[0]); cut(() => beat((nxt || LEVELS[0]).id), { x: HOUSES[i][0], y: HOUSES[i][1] }); };
   if (!justLit) gsap.fromTo('#map .layer', { scale: 1.06 }, { scale: 1, duration: 2.4, ease: 'power2.out' }); else gsap.set('#map .layer', { scale: 1 });
-  gsap.from('#s-map .map-bar > *', { y: 20, opacity: 0, stagger: 0.08, duration: 0.4, delay: 0.3 });
+  gsap.fromTo('#s-map .map-bar > *', { y: 20, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, duration: 0.4, delay: 0.3, overwrite: true, clearProps: 'transform,opacity' });
   if (all && justLit) setTimeout(finale, 2600);
 }
 // The camera leans in, the window glows, rays and a ring of light.
@@ -413,17 +413,19 @@ stage.addEventListener('click', e => {
 });
 
 // ---------- loop (pauses when the tab is hidden; drops quality on slow devices) ----------
-let last = 0, slow = 0, frames = 0, paused = false;
+let last = 0, slow = 0, frames = 0, paused = false, drew = false;
 document.addEventListener('visibilitychange', () => { paused = document.hidden; if (paused) voice.stop(); });
 function frame(ts) {
   requestAnimationFrame(frame); const dt = Math.min(0.05, (ts - (last || ts)) / 1000); last = ts;
-  if (!playing || paused) return;
+  if (!playing || paused) { drew = false; return; }
   board.frame(dt); updateHandles(); checkWaits();
   if (L && L.meter) { const b = Math.min(1, board.brightness('bulb') / 1.15); $('#meter .fill').style.height = (b * 100) + '%'; }
   // Idle nudge: 8 s without a touch while something needs doing.
   if ($('#understand').hidden && !busy && $('#say').hidden) { idle += dt; if (idle > (nudges ? 10 : 8) && hand.hidden) { idle = 0; nudge(); } }
   // Adaptive quality: if the first few seconds run slowly, turn off shadows and lower the resolution.
-  if (frames < 180) { frames++; if (dt > 1 / 35) slow++; if (frames === 180 && slow > 90 && !board.low) { board.setQuality(true); dprCap = 1; size(); } }
+  // dt measures the frame before, so only count it when that frame actually drew (idle frames are free).
+  if (drew && !board.low && frames < 60) { frames++; if (dt > 1 / 35) slow++; if (frames === 60 && slow > 30) { board.setQuality(true); dprCap = 1; size(); } }
+  drew = board.drew;
 }
 
 // ---------- boot: preload art with a progress bar ----------
@@ -432,7 +434,7 @@ let loaded = 0; const bar = $('#splash i');
 Promise.all(pre.map(u => new Promise(r => { const i = new Image(); i.onload = i.onerror = () => { loaded++; if (bar) bar.style.width = (loaded / pre.length * 100) + '%'; r(); }; i.src = u; }))).then(() => {
   size();
   document.documentElement.style.setProperty('--valley', `url(${IMG.valley})`); hand.querySelector('.f').style.backgroundImage = `url(${IMG.hand})`;
-  const sp = $('#splash'); gsap.to(sp, { opacity: 0, duration: 0.4, onComplete: () => sp.remove() }); show('s-title'); sky($('#s-title'), 16);
+  const sp = $('#splash'); gsap.to(sp, { opacity: 0, duration: 0.4, onComplete: () => sp.remove() }); show('s-title'); sky($('#s-title'), 16); setTimeout(() => board.warm(), 600);
   gsap.from('.title-box > *', { y: 24, opacity: 0, stagger: 0.12, duration: 0.6, ease: 'power3.out' });
   requestAnimationFrame(frame);
 });

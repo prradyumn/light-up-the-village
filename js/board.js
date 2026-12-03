@@ -79,6 +79,19 @@ export class Board {
   size(w, h, dpr) { this.w = w; this.h = h; this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w / h < 1.5 ? 32 * 1.5 / (w / h) * 0.9 : 32; this.cam.updateProjectionMatrix(); this.wake(0.5, false); }
 
   // ---------- building a chamber ----------
+  // Build one of each part out of sight and compile its shaders while the title screen is idle,
+  // so the first house doesn't stall (on slow phones the first compile can take a few seconds).
+  warm() {
+    if (this._warmed) return; this._warmed = true;
+    const g = new THREE.Group();
+    try {
+      g.add(posts({ a: [0, 0], b: [1, 0] }), wire([0, 0], [1, 0]), cell(), bulb(), knifeSwitch(), croc(1), testObject('key'));
+      this.scene.add(g);
+      const done = () => this.scene.remove(g); // compiling never uploads geometry, so nothing to free
+      const p = this.renderer.compileAsync ? this.renderer.compileAsync(g, this.cam, this.scene) : (this.renderer.compile(g, this.cam, this.scene), null);
+      if (p && p.then) p.then(done, done); else done();
+    } catch (e) { this.scene.remove(g); }
+  }
   load(def) {
     this.layer.clear(); this.items.clear(); this.slots.clear(); this.def = def; this.posts = def.posts;
     this.postSet = posts(def.posts); this.layer.add(this.postSet);
@@ -208,7 +221,7 @@ export class Board {
     // Only draw when something changes; only redraw shadows while parts move.
     if (this.shadowAwake > 0) { this.shadowAwake -= dt; this.renderer.shadowMap.needsUpdate = true; active = true; }
     if (this.awake > 0) { this.awake -= dt; active = true; }
-    if (active) this.renderer.render(this.scene, this.cam);
+    this.drew = active; if (active) this.renderer.render(this.scene, this.cam);
   }
   worldPath(it) {
     if (it._wp) return it._wp;

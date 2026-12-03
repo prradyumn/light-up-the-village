@@ -10,8 +10,8 @@ html, body { margin: 0; height: 100%; background: #07080f; color: var(--ink); fo
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
 button:disabled { cursor: default; }
 h1, h2, h3 { font-family: 'Lilita One', Nunito, sans-serif; font-weight: 400; margin: 0; letter-spacing: .01em; }
-.wrap { position: fixed; inset: 0; display: grid; place-items: center; }
-.stage { position: relative; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; overflow: hidden; container-type: size; background: #0f1220; }
+.wrap { position: fixed; inset: 0; display: grid; place-items: center; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.stage { position: relative; width: min(100vw, 177.78vh); width: min(100%, calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9)); aspect-ratio: 16 / 9; overflow: hidden; container-type: size; background: #0f1220; }
 .stage::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(10,12,28,.28), rgba(10,12,28,.1) 30%, rgba(10,12,28,0) 45%); pointer-events: none; }
 canvas.gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .screen { position: absolute; inset: 0; z-index: 2; }
@@ -113,7 +113,7 @@ canvas.gl { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
 .part:active { translate: 0 .3cqw; box-shadow: 0 .12cqw 0 #c3a272, 0 .4cqw .8cqw -.4cqw rgba(0,0,0,.6); }
 .part.on { translate: 0 -1cqw; box-shadow: 0 0 0 .32cqw var(--amber), 0 .42cqw 0 #c3a272, 0 0 2.4cqw rgba(255,190,90,.7); }
 .part.on::after { content: '✓'; position: absolute; top: -.7cqw; left: -.7cqw; width: 2cqw; min-width: 18px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--amber); color: #2a1606; font-size: max(10px, 1.1cqw); font-weight: 900; box-shadow: 0 .2cqw .5cqw rgba(0,0,0,.4); }
-.part em { position: absolute; top: .35cqw; right: .35cqw; font-style: normal; font-size: max(9px, .95cqw); font-weight: 900; color: #fff; border-radius: 999px; padding: .1em .6em; box-shadow: 0 .15cqw .4cqw rgba(0,0,0,.3); }
+.part em { position: absolute; top: .35cqw; right: .35cqw; font-style: normal; font-size: max(10.5px, .95cqw); font-weight: 900; color: #fff; border-radius: 999px; padding: .1em .6em; box-shadow: 0 .15cqw .4cqw rgba(0,0,0,.3); }
 .part.yes em { background: var(--ok); } .part.no em { background: #6f6878; }
 .part.yes .plate { background: radial-gradient(circle at 50% 42%, #fffbe8 0, #fbefc8 50%, #f0d998 100%); }
 .part.deal { animation: deal .5s var(--ease) both; }
@@ -219,7 +219,7 @@ canvas.gl { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
 .callout { animation: none; }
 .part { cursor: pointer; } .part:focus-visible, .opt:focus-visible, .btn:focus-visible, .chip:focus-visible, .round:focus-visible, .hd:focus-visible, .house:focus-visible { outline: 3px solid #2f6fd0; outline-offset: 2px; }
 
-.kicker { display: flex; align-items: center; } .replay { margin-left: auto; width: max(28px, 2.8cqw); aspect-ratio: 1; border-radius: 50%; background: #f1e8d6; color: #7a5a2a; display: grid; place-items: center; } .replay svg { width: 60%; height: 60%; } .replay:hover { background: var(--amber); color: #2a1606; }
+.kicker { display: flex; align-items: center; } .replay { margin-left: auto; width: max(34px, 2.8cqw); aspect-ratio: 1; border-radius: 50%; background: #f1e8d6; color: #7a5a2a; display: grid; place-items: center; } .replay svg { width: 60%; height: 60%; } .replay:hover { background: var(--amber); color: #2a1606; }
 
 .un-card.two { width: 84cqw; display: grid; grid-template-columns: 1fr 1fr; gap: 2.4cqw; align-items: start; }
 .un-card.two .un-quiz { border-top: 0; padding-top: 0; } .un-card.two .un-right { border-left: 2px solid var(--rule); padding-left: 2.4cqw; }
@@ -274,11 +274,13 @@ canvas.gl { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
 @container (max-width: 900px) {
   .goal { top: auto; bottom: auto; top: 6.9cqw; max-width: 62cqw; padding: .45em 1em .45em .7em; }
   .pred-chip { top: 12.6cqw; }
-  .results { top: 12cqw; width: 19cqw; } .results h4 { font-size: 10px; } .results li { font-size: 10px; }
-  .meter { top: 12cqw; }
+  .results { top: 12cqw; width: 19cqw; }   .meter { top: 12cqw; }
   .tools { gap: .6cqw; } .tools .chip { padding: .4em .8em; }
   .card { width: 40cqw; padding: 1.4cqw; }
-  .part { min-width: 0; width: 8.4cqw; } .part span { font-size: 9px; }
+  .part { min-width: 0; width: 8.4cqw; } .part span { font-size: 10.5px; } .part em { font-size: 10px; }
+  .results h4 { font-size: 10.5px; } .results li { font-size: 10.5px; }
+  #lv-quest { display: none; } /* the goal pill already says what to do */
+  #btn-current { min-height: 34px; }
 }
 
 /* Board handles: clearly tappable buttons (paper with depth, amber for actions) */
@@ -297,4 +299,6 @@ canvas.gl { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
 
 /* QA jump button (bottom-left corner, every screen). Opens #teacher. */
 .qa-btn { position: absolute; left: 1cqw; bottom: 1cqw; z-index: 46; min-width: 36px; min-height: 28px; padding: .3em .7em; border-radius: 999px; background: rgba(8,10,20,.55); color: #fff; font-weight: 900; font-size: max(11px, 1cqw); letter-spacing: .06em; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); opacity: .55; cursor: pointer; }
+/* Outside play the bottom-left corner holds Home / the place label, so QA sits top-left. */
+.stage:not([data-screen="s-play"]) .qa-btn { bottom: auto; top: 1cqw; }
 .qa-btn:hover, .qa-btn:focus-visible { opacity: 1; box-shadow: inset 0 0 0 1.5px var(--amber); }
