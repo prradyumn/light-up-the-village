@@ -1,0 +1,8 @@
+{
+  "liveServer.settings.root": "/",
+  "liveServer.settings.port": 5503,
+  "files.exclude": { "node_modules": true },
+  "search.exclude": { "js/lib": true, "assets/vo": true, "node_modules": true },
+  "editor.tabSize": 2,
+  "files.associations": { "*.mjs": "javascript" }
+}

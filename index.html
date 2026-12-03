@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1220" />
+  <title>Light Up the Village</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="splash" id="splash"><b>Light Up the Village</b><div class="bar"><i></i></div><span>Opening Grandpa’s tin box…</span></div>
+  <div class="rotate" id="rotate"><b>Turn your phone sideways</b><span>The village needs a wide screen.</span></div>
+  <div class="sr" id="live" aria-live="polite"></div>
+  <div class="wrap"><div class="stage" id="stage">
+    <div class="backdrop" id="backdrop"><div class="bd-img"></div><div class="back-glows" id="back-glows"></div></div>
+    <div class="flash" id="flash"></div>
+
+    <section class="screen title" id="s-title" hidden>
+      <div class="sv-bg" style="background-image:var(--valley)"></div><div class="sv-shade"></div>
+      <div class="title-box">
+        <p class="kick">A science game · Class 6 · 7</p>
+        <h1>Light Up the Village</h1>
+        <p class="sub">Build real circuits on Grandpa’s workbench and bring the light back to Lachung.</p>
+        <div class="row"><button class="btn primary big" id="btn-play">Play</button><button class="btn ghost" id="btn-story">Watch the story</button></div>
+        <div class="row small"><button class="chip btn-voice" aria-pressed="true">Voice</button><button class="chip btn-sfx" aria-pressed="true">Sounds</button><button class="chip btn-fs">Full screen</button></div>
+      </div>
+    </section>
+
+    <section class="screen story" id="s-story" hidden aria-label="Story"></section>
+
+    <section class="screen map" id="s-map" hidden>
+      <div class="map" id="map"><div class="layer"><div class="sv-bg" style="background-image:var(--valley)"></div></div><div class="sv-shade soft"></div></div>
+      <div class="finale" id="finale" hidden><h2>Lachung is lit again!</h2><p>Every house, the market and the school are glowing. Happy Losar!</p><div class="row"><button class="btn primary" id="finale-again">Play again</button><button class="chip" id="finale-close">Look at the valley</button></div></div>
+      <div class="map-bar"><button class="chip" id="map-home">‹ Home</button><span id="map-count"></span><button class="btn primary" id="map-next">Next ›</button></div>
+    </section>
+
+    <section class="screen play" id="s-play" hidden>
+      <header class="hud"><button class="round" id="btn-back" aria-label="Back to the village">‹</button><div><small id="lv-n"></small><b id="lv-title"></b><span id="lv-quest"></span></div></header>
+      <div class="goal" id="goal" hidden><i></i><span></span></div>
+      <div class="pred-chip" id="pred-chip" hidden></div>
+      <div class="handles" id="handles"></div>
+      <div class="results" id="results" hidden></div>
+      <div class="meter" id="meter" hidden><b>Light</b><div class="bar"><div class="fill"></div><div class="marks"></div></div></div>
+      <div class="tools"><button class="chip" id="btn-current" aria-pressed="true"><i class="dot"></i> Show current</button><button class="round btn-voice" aria-label="Voice on or off"><svg viewBox="0 0 24 24" width="55%" height="55%" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button class="round btn-fs" aria-label="Full screen"><svg viewBox="0 0 24 24" width="55%" height="55%" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="round" id="btn-reset" aria-label="Start this house again">↺</button></div>
+      <div class="hand" id="hand" hidden aria-hidden="true"><i class="ring"></i><i class="f"></i></div>
+      <div class="tip" id="tip" hidden></div>
+      <div class="tray" id="tray"></div>
+      <div class="say" id="say" hidden><img alt=""><div><b></b><p></p></div></div>
+      <div class="toast" id="toast" hidden></div>
+      <aside class="card" id="card" hidden></aside>
+      <div class="understand" id="understand" hidden></div>
+    </section>
+    <div class="teacher" id="teacher" hidden role="dialog" aria-label="Teacher shortcuts"><div class="t-card"><h3>Teacher shortcuts</h3><p>Jump anywhere for a demo or QA. Press Q or T, tap the QA button, or hold the title for 2 seconds.</p>
+      <div class="t-grid"><button data-go="story">Opening story</button><button data-go="map">Village map</button><button data-go="1">House 1 · Torch</button><button data-go="2">House 2 · Switch</button><button data-go="3">House 3 · Conductors</button><button data-go="4">House 4 · Battery</button><button data-go="finale">Finale</button><button data-go="reset">Reset progress</button></div>
+      <button class="btn primary t-close">Close</button></div></div>
+    <button class="qa-btn" id="qa-btn" aria-label="QA: jump to any level" title="QA: jump to any level (Q)">QA</button>
+  </div></div>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

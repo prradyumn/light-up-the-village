@@ -1,0 +1,390 @@
+[
+ [
+  "narrator",
+  "A landslide has cut the power line. Every window in the valley is dark."
+ ],
+ [
+  "pema",
+  "Grandpa, the whole valley is dark! And tomorrow is our school’s Losar show."
+ ],
+ [
+  "grandpa",
+  "When I was a boy, there was no power line here at all. We made our own light."
+ ],
+ [
+  "pema",
+  "With the things in this old tin box?"
+ ],
+ [
+  "grandpa",
+  "Cells, bulbs and wires. House by house, we can light this valley again."
+ ],
+ [
+  "grandpa",
+  "Well guessed!"
+ ],
+ [
+  "grandpa",
+  "Good guess. Lots of people think that!"
+ ],
+ [
+  "grandpa",
+  "Tap the part in the tray first."
+ ],
+ [
+  "grandpa",
+  "Now tap the glowing plus on the board."
+ ],
+ [
+  "grandpa",
+  "Tap the switch."
+ ],
+ [
+  "grandpa",
+  "Tap Turn to flip the cell around."
+ ],
+ [
+  "grandpa",
+  "Tap the little arrow to take the wire out."
+ ],
+ [
+  "grandpa",
+  "Pick something from the tray to test it."
+ ],
+ [
+  "grandpa",
+  "Tap the button to carry on."
+ ],
+ [
+  "narrator",
+  "The bulb glows!"
+ ],
+ [
+  "narrator",
+  "It glows, but only dimly."
+ ],
+ [
+  "narrator",
+  "The bulb stays dark."
+ ],
+ [
+  "narrator",
+  "You guessed right!"
+ ],
+ [
+  "narrator",
+  "Surprise!"
+ ],
+ [
+  "pema",
+  "Look! The house is lit."
+ ],
+ [
+  "narrator",
+  "The whole valley is glowing again."
+ ],
+ [
+  "pema",
+  "We did it, Grandpa! The school show can go on!"
+ ],
+ [
+  "grandpa",
+  "Happy Losar, Lachung."
+ ],
+ [
+  "pema",
+  "Across the gap: the iron key. Will the bulb glow?"
+ ],
+ [
+  "pema",
+  "Across the gap: the coin. Will the bulb glow?"
+ ],
+ [
+  "pema",
+  "Across the gap: the momo foil. Will the bulb glow?"
+ ],
+ [
+  "pema",
+  "Across the gap: the pencil lead. Will the bulb glow?"
+ ],
+ [
+  "pema",
+  "Across the gap: the dry bamboo. Will the bulb glow?"
+ ],
+ [
+  "pema",
+  "Across the gap: the rubber band. Will the bulb glow?"
+ ],
+ [
+  "pema",
+  "Across the gap: the plastic comb. Will the bulb glow?"
+ ],
+ [
+  "grandpa",
+  "My old torch, taken apart: a cell, a bulb, and wires to join them."
+ ],
+ [
+  "pema",
+  "The cell has a + end and a – end. How do we make the bulb glow?"
+ ],
+ [
+  "grandpa",
+  "Let’s find out. Light this one, and our house is lit."
+ ],
+ [
+  "pema",
+  "If just one wire joins the cell to the bulb, will the bulb glow?"
+ ],
+ [
+  "grandpa",
+  "Place one wire: tap it, then tap a + spot on the board"
+ ],
+ [
+  "grandpa",
+  "It stays dark. Current needs a path that goes from the cell, through the bulb, and all the way back to the cell."
+ ],
+ [
+  "pema",
+  "Now add a second wire from the bulb back to the – end. Will it glow?"
+ ],
+ [
+  "grandpa",
+  "Place the second wire"
+ ],
+ [
+  "grandpa",
+  "It glows! Now there is a complete path: from the + end, through the bulb, back to the – end. The little dots show the current moving around it."
+ ],
+ [
+  "grandpa",
+  "Now try my spare bulb. It looks just the same…"
+ ],
+ [
+  "pema",
+  "Same wires, same cell, but Grandpa’s spare bulb. Will it glow?"
+ ],
+ [
+  "grandpa",
+  "Watch the spare bulb"
+ ],
+ [
+  "grandpa",
+  "Dark! Look inside: the thin wire in the middle, the filament, is broken. The path through the bulb has a gap, so no current flows."
+ ],
+ [
+  "grandpa",
+  "Put the good bulb back"
+ ],
+ [
+  "grandpa",
+  "Current flows only around a complete loop: from the + end of the cell, through the bulb, back to the – end."
+ ],
+ [
+  "grandpa",
+  "This complete loop is called a closed circuit. A gap anywhere makes it an open circuit, and the bulb stays dark."
+ ],
+ [
+  "grandpa",
+  "A fused bulb has a broken filament. That is a gap too."
+ ],
+ [
+  "pema",
+  "Your torch has a new cell, but it won’t light. What should you check first?"
+ ],
+ [
+  "grandpa",
+  "Yes. A gap anywhere (a loose wire, a broken filament, an open switch) stops the current."
+ ],
+ [
+  "grandpa",
+  "A bigger cell can’t push current across a gap. Look for a break in the loop."
+ ],
+ [
+  "grandpa",
+  "Shiny or not, a broken filament leaves a gap. Look for a break in the loop."
+ ],
+ [
+  "pema",
+  "Mrs Lhamu’s gate lamp has to go on and off without pulling out wires!"
+ ],
+ [
+  "grandpa",
+  "That is what a switch is for. Here, an old one from my box."
+ ],
+ [
+  "grandpa",
+  "Fit the switch into the gap"
+ ],
+ [
+  "pema",
+  "The switch is in, but its lever is up. Will the bulb glow?"
+ ],
+ [
+  "grandpa",
+  "Still dark. With the lever up there is a gap inside the switch, so the path is broken."
+ ],
+ [
+  "grandpa",
+  "Tap the switch to press the lever down"
+ ],
+ [
+  "pema",
+  "The lamp is ON. Is the path through the switch complete or broken?"
+ ],
+ [
+  "grandpa",
+  "Right. ON means the lever closes the gap, so current can flow all the way round."
+ ],
+ [
+  "grandpa",
+  "Not this time. When it is ON, the lever closes the gap, so the path is complete."
+ ],
+ [
+  "grandpa",
+  "Turn it OFF, then ON again"
+ ],
+ [
+  "grandpa",
+  "Good. Always switch OFF before you touch a bulb holder."
+ ],
+ [
+  "grandpa",
+  "A switch makes a gap or closes it."
+ ],
+ [
+  "grandpa",
+  "Switch ON: the circuit is closed, so current flows and the bulb glows. Switch OFF: the circuit is open."
+ ],
+ [
+  "grandpa",
+  "Every lamp, fan and torch at home has a switch doing exactly this."
+ ],
+ [
+  "pema",
+  "Grandpa says: switch OFF before changing a bulb. Why?"
+ ],
+ [
+  "grandpa",
+  "Yes. With the circuit open, no current flows through the holder, so it is safer."
+ ],
+ [
+  "grandpa",
+  "Cooling is nice, but the real reason is that OFF opens the circuit."
+ ],
+ [
+  "grandpa",
+  "A switch can’t store electricity. It only opens or closes the path."
+ ],
+ [
+  "pema",
+  "The line to the school is broken, and your box has no more wire!"
+ ],
+ [
+  "grandpa",
+  "Then we test what we have. If the bulb glows, current can pass through it."
+ ],
+ [
+  "grandpa",
+  "Test all seven things across the gap"
+ ],
+ [
+  "pema",
+  "The metal things all worked. And the pencil lead too, a little!"
+ ],
+ [
+  "grandpa",
+  "Mend the line: leave something in the gap that lets current pass"
+ ],
+ [
+  "grandpa",
+  "Things that let current pass are conductors: metals like iron, copper and aluminium, and the graphite in a pencil."
+ ],
+ [
+  "grandpa",
+  "Things that stop current are insulators: rubber, plastic, dry wood and bamboo."
+ ],
+ [
+  "grandpa",
+  "Wires are copper inside (to carry current) and plastic outside (to keep us safe). Our body and tap water also conduct, so never test the wall socket."
+ ],
+ [
+  "pema",
+  "Why are electric wires covered with plastic?"
+ ],
+ [
+  "grandpa",
+  "Yes. The copper inside carries the current; the plastic insulator keeps it from flowing into us."
+ ],
+ [
+  "grandpa",
+  "Plastic doesn’t carry current at all. It is there to stop it reaching us."
+ ],
+ [
+  "grandpa",
+  "Plastic is an insulator. The copper inside does the conducting."
+ ],
+ [
+  "pema",
+  "The night market needs more light. One cell makes the bulb too dim!"
+ ],
+ [
+  "grandpa",
+  "Then we add a second cell. But watch which way it faces."
+ ],
+ [
+  "grandpa",
+  "First, light it with one cell. Fill the empty space with a wire."
+ ],
+ [
+  "grandpa",
+  "Fill the empty space with a wire"
+ ],
+ [
+  "pema",
+  "What happens if a second cell takes the wire’s place?"
+ ],
+ [
+  "grandpa",
+  "Take out the wire (tap it), then put the cell in"
+ ],
+ [
+  "grandpa",
+  "Dark! Look at the middle: two – ends are touching. The cells push against each other, so no current flows."
+ ],
+ [
+  "grandpa",
+  "Tap the new cell to turn it around"
+ ],
+ [
+  "grandpa",
+  "Much brighter! Now + joins –, so both cells push the same way. More push, more current, more light."
+ ],
+ [
+  "grandpa",
+  "Two or more cells joined + to – make a battery."
+ ],
+ [
+  "grandpa",
+  "They push current the same way, so more current flows and the bulb glows brighter."
+ ],
+ [
+  "grandpa",
+  "Joined + to +, they push against each other and the bulb stays dark. That is why torches show which way the cells go."
+ ],
+ [
+  "pema",
+  "A torch takes two cells. Pema puts one in upside down. What happens?"
+ ],
+ [
+  "grandpa",
+  "Yes. One cell pushes against the other, so (almost) no current flows."
+ ],
+ [
+  "grandpa",
+  "Only when they are joined + to – do they add up."
+ ],
+ [
+  "grandpa",
+  "It does change: the cells now push against each other."
+ ]
+]

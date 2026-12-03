@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Serve game (localhost:8080)", "type": "npm", "script": "start", "isBackground": true, "problemMatcher": [] },
+    { "label": "Playtest house 1-4", "type": "shell", "command": "npm run playtest -- 1 && npm run playtest -- 2 && npm run playtest -- 3 && npm run playtest -- 4", "problemMatcher": [] },
+    { "label": "Regenerate voice lines list", "type": "shell", "command": "node tools/vo-lines.mjs", "problemMatcher": [] }
+  ]
+}

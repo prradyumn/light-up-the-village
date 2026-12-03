@@ -1,0 +1,7 @@
+{
+  "recommendations": [
+    "ritwickdey.LiveServer",
+    "anthropic.claude-code",
+    "dbaeumer.vscode-eslint"
+  ]
+}
