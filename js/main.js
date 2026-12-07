@@ -1,4 +1,4 @@
-// Light Up the Village: build real circuits on Grandpa's workbench to bring light back to Lachung.
+// Electric Circuits Lab: a circuit simulation for NCERT Classes 6–7. Predict (+ reason) → Do → Observe → Explain.
 // Plain JavaScript + CSS, Three.js and GSAP vendored. No other libraries.
 import { gsap } from './lib/gsap.min.js';
 import { Board, PART, isTest } from './board.js';
@@ -6,34 +6,33 @@ import { LEVELS } from './levels.js';
 import { IMG, ICON } from './assets.js';
 import { Sound } from './audio.js';
 import { Voice } from './voice.js';
-import { HOOK, SAY, testQ, TEST_NAMES } from './lines.js';
-import { playValley, playScene, face } from './story.js';
-import { sky, fireflies, lightCut } from './fx.js';
+import { SAY, testQ } from './lines.js';
+import { t, setLang, lang, applyStatic } from './i18n.js';
+import { SYM } from './symbols.js';
 
 const $ = s => document.querySelector(s);
 const sound = new Sound(), voice = new Voice();
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let progress = { done: {}, story: false, tut: false, voice: true, sfx: true };
+let progress = { done: {}, tut: false, voice: true, sfx: true, lang: 'en', stats: {} };
 try { const p = JSON.parse(localStorage.getItem('luv-progress') || 'null'); if (p) progress = { ...progress, ...p }; } catch (e) {}
+if (!progress.stats) progress.stats = {};
 const save = () => { try { localStorage.setItem('luv-progress', JSON.stringify(progress)); } catch (e) {} };
 voice.on = progress.voice !== false; sound.on = progress.sfx !== false;
+setLang(new URLSearchParams(location.search).get('lang') || progress.lang);
 function sendGameEvent(functionName, args = {}) { const msg = { functionName, args }; try { if (window.AndroidBridge && window.AndroidBridge.postMessage) window.AndroidBridge.postMessage(JSON.stringify(msg)); } catch (e) {} try { window.parent !== window && window.parent.postMessage(msg, '*'); } catch (e) {} }
 
-// Houses in the valley painting (window centres, % of the image). One per house, in order.
-const HOUSES = [[27.5, 50.4], [43.8, 51.5], [64.2, 51.5], [37.1, 41.2]];
-const EXTRA = [[49.2, 40.2], [66.7, 39.4], [82.1, 41.8], [43.0, 31.2], [57.8, 29.8], [71.5, 27.9], [89.5, 41.5], [86.0, 41.5]]; // the rest of the valley + the school, at the end
-
 // ---------- voice + captions ----------
-// speak(text, who) plays the line and resolves when it ends. speak('') stops whatever is playing.
-function speak(text, who = 'grandpa') { if (!text) { voice.stop(); return Promise.resolve(); } $('#live').textContent = text; return voice.play(text, who); }
+// speak(text) plays the line (English source text, translated here) and resolves when it ends. speak('') stops.
+function speak(text) { if (!text) { voice.stop(); return Promise.resolve(); } const s = t(text); $('#live').textContent = s; return voice.play(s, lang === 'hi' ? 'hindi' : 'narrator'); }
 
 // ---------- board ----------
 const stage = $('#stage');
 let board;
 try { board = new Board(stage); } catch (e) { noGL(); throw e; }
-function noGL() { $('#splash').innerHTML = '<b>Light Up the Village</b><span>This device can’t show 3D graphics. Try a newer browser, or turn on hardware acceleration.</span>'; }
+function noGL() { $('#splash').innerHTML = `<b>${t('Electric Circuits Lab')}</b><span>${t('This device can’t show 3D graphics. Try a newer browser, or turn on hardware acceleration.')}</span>`; }
 stage.prepend($('#backdrop'));
-const ICONS = {}; const icon = t => ICONS[t] || (ICONS[t] = ICON[t]);
+const ICONS = {}; const icon = k => ICONS[k] || (ICONS[k] = ICON[k]);
+const pname = type => t(PART[type].name);
 let dprCap = 1.75;
 function size() { const r = stage.getBoundingClientRect(); if (!r.width) return; board.size(r.width, r.height, Math.min(dprCap, devicePixelRatio || 1)); }
 new ResizeObserver(size).observe(stage);
@@ -42,33 +41,41 @@ board.onLight = () => { sound.on_(); flashBulbs(); };
 
 // ---------- play state ----------
 let L = null, tray = [], selected = null, toggles = 0, tested = new Map(), playing = false, waits = [], lastPred = null, run = 0, busy = 0, idle = 0, nudges = 0;
+// This attempt's scores (saved when the activity's check question is answered).
+let S = null;
 const screens = () => document.querySelectorAll('.screen');
-function show(id) { screens().forEach(s => s.hidden = s.id !== id); playing = id === 's-play'; hideHand(); stage.classList.toggle('in-play', id === 's-play'); stage.dataset.screen = id; }
-// Change screen through the circle of light.
-const cut = (fn, at) => lightCut(stage, fn, at);
+function show(id) {
+  screens().forEach(s => s.hidden = s.id !== id); playing = id === 's-play'; hideHand(); stage.classList.toggle('in-play', id === 's-play'); stage.dataset.screen = id;
+  if (!reduceMotion) gsap.fromTo('#' + id, { opacity: 0 }, { opacity: 1, duration: 0.3, clearProps: 'opacity' });
+}
 
 function startLevel(id) {
   run++; waits.forEach(w => w.reject && w.reject('cancel')); waits = []; voice.stop();
   L = LEVELS.find(l => l.id === id); show('s-play'); $('#understand').hidden = true; closeCard();
   board.load(L); tray = []; selected = null; toggles = 0; tested = new Map(); lastPred = null; idle = 0; nudges = 0;
-  $('#lv-n').textContent = `House ${L.id} of ${LEVELS.length}`; $('#lv-title').textContent = L.title; $('#lv-quest').textContent = L.quest;
+  S = { p: 0, pn: 0, r: 0, rn: 0 };
+  $('#lv-n').textContent = t('Activity {0} of {1}', L.id, LEVELS.length); $('#lv-title').textContent = t(L.title);
   $('#results').hidden = true; $('#results').innerHTML = ''; $('#meter').hidden = !L.meter; $('#meter .marks').innerHTML = '';
-  $('#pred-chip').hidden = true; setGoal(''); renderTray(); hideSay(); backGlows();
-  gsap.fromTo('#s-play .hud, #s-play .tools', { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08 });
+  $('#pred-chip').hidden = true; renderTray(); syncLegend();
+  gsap.fromTo('#s-play .hud, #s-play .tools, #panel', { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08 });
   sendGameEvent('levelStarted', { level: id });
   const my = run, G = makeG(my);
-  L.run(G).then(() => { if (my === run) complete(); }).catch(e => { if (e !== 'cancel') console.error(e); });
+  // Engage first: a real-life question, the aim, and (activity 1) safety. Then the activity itself.
+  step('hook', L.hook);
+  G.wait(250).then(() => G.info(L.hook, 'hook')).then(() => G.info(L.aim, 'aim')).then(() => L.safety && G.info(SAY.safety, 'safety'))
+    .then(() => L.run(G)).then(() => { if (my === run) complete(); }).catch(e => { if (e !== 'cancel') console.error(e); });
 }
 
-// ---------- the script API each house uses ----------
+// ---------- the script API each activity uses ----------
 function makeG(my) {
   const live = () => { if (my !== run) throw 'cancel'; };
   const wait = ms => new Promise((res, rej) => { const w = { reject: rej }; waits.push(w); setTimeout(() => { waits = waits.filter(x => x !== w); my === run ? res() : rej('cancel'); }, ms); });
   const until = fn => new Promise((res, rej) => { const w = { fn, res, reject: rej }; waits.push(w); });
   return {
     wait, until,
-    async say(who, text) { live(); await sayLine(who, text); live(); },
-    goal(t) { live(); setGoal(t, true); },
+    // A short note in the panel, read aloud; carries on when the voice ends.
+    async info(text, kind = 'observe') { live(); await note(text, kind); live(); },
+    goal(text, how) { live(); setGoal(text, how); },
     tray(items) { live(); for (const it of items) tray.push({ ...it, uid: Math.random().toString(36).slice(2), fresh: true }); renderTray(); },
     count: type => [...board.slots.values()].filter(s => s.item && s.item.type === type && !s.item.drawing).length,
     has: (slot, type) => { const s = board.slots.get(slot); return !!(s && s.item && (!type || s.item.type === type)); },
@@ -77,58 +84,90 @@ function makeG(my) {
     toggles: () => toggles,
     tested: () => tested.size,
     swapBulb(id, fused) { live(); board.swapBulb(id, fused); sound.clack(); },
-    focus: async (id, label) => { live(); busy++; await board.focus(id); live(); if (label) { const c = document.createElement('div'); c.className = 'callout'; c.textContent = label; c.id = 'callout'; $('#s-play').appendChild(c); const it = board.items.get(id); const q = board.partScreen(id, (it.obj.userData.lampTop || 1) + 0.02); c.style.left = q.x + '%'; c.style.top = (q.y - 6) + '%'; gsap.from(c, { opacity: 0, y: 10, scale: 0.8, duration: 0.45, ease: 'back.out(2)' }); } },
+    // Swap the board for a new layout (same physics), with some slots already filled: { slotId: type }.
+    relayout(def, placed = {}) { live(); hideHand(); board.load({ ...def, crocs: def.crocs || [] }); for (const [slot, type] of Object.entries(placed)) board.place(slot, type, { open: true }); sound.clack(); },
+    showDots() { board.showCurrent = true; $('#btn-current').setAttribute('aria-pressed', true); syncLegend(); },
+    focus: async (id, label) => { live(); busy++; await board.focus(id); live(); if (label) { const c = document.createElement('div'); c.className = 'callout'; c.textContent = t(label); c.id = 'callout'; $('#s-play').appendChild(c); const it = board.items.get(id); const q = board.partScreen(id, (it.obj.userData.lampTop || 1) + 0.02); c.style.left = q.x + '%'; c.style.top = (q.y - 6) + '%'; gsap.from(c, { opacity: 0, y: 10, scale: 0.8, duration: 0.45, ease: 'back.out(2)' }); } },
     unfocus: async () => { const c = $('#callout'); if (c) c.remove(); await board.unfocus(); busy = Math.max(0, busy - 1); live(); },
     cheer() { flashBulbs(); },
     showResults(on) { const r = $('#results'); r.hidden = !on; renderResults(); if (on) gsap.from(r, { opacity: 0, x: -20, duration: 0.4 }); },
-    mark(label) { const b = Math.min(1, board.brightness('bulb') / 1.15); const m = document.createElement('i'); m.style.bottom = (b * 100) + '%'; m.textContent = label; $('#meter .marks').appendChild(m); gsap.from(m, { opacity: 0, x: -10, duration: 0.4 }); },
-    async predict(q, options, correct) { live(); const i = await card({ kind: 'predict', q, options }); live(); lastPred = { q, options, i, correct }; const c = $('#pred-chip'); c.innerHTML = `<b>Your guess</b> ${options[i]}`; c.hidden = false; gsap.fromTo(c, { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.3 }); sendGameEvent('prediction', { level: L.id, correct: i === correct }); return i; },
-    async observe(_, text) { live(); const p = lastPred; $('#pred-chip').hidden = true;
-      const head = p ? (p.i === p.correct ? `<p class="verdict good">You guessed “${p.options[p.i]}”. Well guessed!</p>` : `<p class="verdict meh">You guessed “${p.options[p.i]}”. Lots of people think that!</p>`) : '';
-      if (p) (p.i === p.correct ? sound.right() : sound.wrong());
-      await card({ kind: 'observe', html: head + `<p>${text}</p>`, ok: 'Got it', say: [p ? [p.i === p.correct ? SAY.right : SAY.wrong, 'grandpa'] : null, [text, 'grandpa']].filter(Boolean) }); lastPred = null; live(); },
-    async ask(q, options, correct, whys) { live(); await card({ kind: 'ask', q, options, correct, whys }); live(); },
+    mark(label) { const b = Math.min(1, board.brightness('bulb') / 1.15); const m = document.createElement('i'); m.style.bottom = (b * 100) + '%'; m.textContent = t(label); $('#meter .marks').appendChild(m); gsap.from(m, { opacity: 0, x: -10, duration: 0.4 }); },
+    // Predict, then (if given) choose a reason. Neither is marked until the learner has seen what happens.
+    async predict(q, options, correct, reason) {
+      live(); step('predict', 'What do you think will happen? Choose your answer.');
+      const i = await card({ kind: 'predict', q, options }); live();
+      let ri = null;
+      if (reason) { step('predict', 'Now choose the reason for your answer.'); ri = await card({ kind: 'reason', q: SAY.why, pre: options[i], options: reason.options }); live(); }
+      lastPred = { q, options, i, correct, reason, ri };
+      S.pn++; if (i === correct) S.p++; if (reason) { S.rn++; if (ri === reason.correct) S.r++; }
+      const c = $('#pred-chip'); c.innerHTML = `<b>${t('Your prediction:')}</b> ${t(options[i])}`; c.hidden = false; gsap.fromTo(c, { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 0.3 });
+      sendGameEvent('prediction', { level: L.id, correct: i === correct, reasonCorrect: reason ? ri === reason.correct : null }); return i;
+    },
+    // hold = true: this observation is not the test of the prediction yet, so the verdict waits for the next one.
+    async observe(_, text, hold) {
+      live(); const p = hold ? null : lastPred; if (!hold) $('#pred-chip').hidden = true; step('observe', 'Look at the board and read what happened.');
+      let head = '', say = [];
+      if (p) {
+        const ok = p.i === p.correct;
+        head += ok ? `<p class="verdict good">✓ ${t('You predicted “{0}”.', t(p.options[p.i]))} ${t(SAY.right)}</p>` : `<p class="verdict meh">${t('You predicted “{0}”.', t(p.options[p.i]))} ${t(SAY.wrong)}</p>`;
+        say.push(ok ? SAY.right : SAY.wrong); ok ? sound.right() : sound.wrong();
+        if (p.reason) {
+          const rok = p.ri === p.reason.correct, best = p.reason.options[p.reason.correct];
+          head += rok ? `<p class="verdict reason good">✓ ${t(SAY.reasonRight)}</p>` : `<p class="verdict reason meh"><b>${t('Best reason:')}</b> ${t(best)}</p>`;
+          say.push(...(rok ? [SAY.reasonRight] : [SAY.reasonWrong, best]));
+        }
+      }
+      await card({ kind: 'observe', html: head + `<p>${t(text)}</p>`, ok: 'Got it ›', say: [...say, text] }); if (!hold) lastPred = null; live();
+    },
+    async ask(q, options, correct, whys) { live(); step('explain', 'Think about it, then choose the best answer.'); await card({ kind: 'ask', q, options, correct, whys }); live(); },
     async button(label) { live(); await card({ kind: 'button', ok: label }); live(); },
   };
 }
 function checkWaits() { for (const w of waits.slice()) if (w.fn) { let ok = false; try { ok = w.fn(); } catch (e) {} if (ok) { waits = waits.filter(x => x !== w); w.res(); } } }
 
-function setGoal(t, say) {
-  const g = $('#goal'); g.hidden = !t; if (!t) return; g.querySelector('span').textContent = t; idle = 0;
+// ---------- the instruction panel: which stage we are at, what to do, and how ----------
+const STEP_KICK = { hook: 'Think about this', aim: 'Aim of this activity', safety: 'Safety first', predict: 'Step: Predict', do: 'Step: Do', observe: 'Step: Observe', explain: 'Step: Explain' };
+function step(phase, text, how) {
+  const panel = $('#panel'); panel.dataset.phase = phase; panel.dataset.goal = phase === 'do' ? text : ''; idle = 0;
+  panel.querySelectorAll('#steps li').forEach(li => { li.classList.toggle('on', li.dataset.p === phase); });
+  $('#step-kick').textContent = t(STEP_KICK[phase] || ''); $('#step-text').textContent = t(text || '');
+  const h = $('#step-how'); h.hidden = !how; h.querySelector('span').textContent = t(how || ''); h.classList.remove('nudge');
+  gsap.fromTo('#step-text, #step-how', { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.06 });
+}
+function setGoal(text, how) {
+  if (!text) return; step('do', text, how);
   if (!progress.tut && L && L.id === 1 && tray.some(x => !x.used)) setTimeout(() => { if (!progress.tut && !selected && $('#card').hidden && playing) tutorialStep1(); }, 1600);
-  gsap.fromTo(g, { opacity: 0, y: -10, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'back.out(2)' });
-  if (say) speak(t, 'grandpa');
+  speak(text);
+}
+// A note in the panel, read aloud. Waits for the voice (or reading time when the voice is off).
+let noteRes = null;
+function note(text, kind) {
+  step(['hook', 'aim', 'safety'].includes(kind) ? kind : 'observe', text);
+  return new Promise(res => { noteRes = res; const t0 = performance.now(); const min = voice.on ? 700 : t(text).split(' ').length * 300 + 1200;
+    speak(text).then(() => setTimeout(() => { if (noteRes === res) { noteRes = null; res(); } }, Math.max(300, min - (performance.now() - t0)))); });
 }
 
-// ---------- speech bubble (waits for the voice, then fades) ----------
-let sayRes = null;
-async function sayLine(who, text) {
-  const el = $('#say'); el.hidden = false; el.dataset.who = who; el.querySelector('img').src = await face(who); el.querySelector('b').textContent = who === 'grandpa' ? 'Grandpa' : 'Pema'; el.querySelector('p').textContent = text;
-  gsap.fromTo(el, { opacity: 0, y: 14, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: 'back.out(1.8)' });
-  return new Promise(res => { sayRes = res; const t0 = performance.now(); speak(text, who).then(() => setTimeout(() => { if (sayRes === res) hideSay(); }, Math.max(500, (voice.on ? 1600 : text.split(' ').length * 320 + 1200) - (performance.now() - t0)))); });
-}
-function hideSay() { const el = $('#say'); if (!el.hidden) gsap.to(el, { opacity: 0, y: 8, duration: 0.2, onComplete: () => { el.hidden = true; } }); const r = sayRes; sayRes = null; r && r(); }
-$('#say').addEventListener('click', () => { sound.tap(); voice.stop(); hideSay(); });
-
-// ---------- cards (predict / observe / ask) ----------
+// ---------- cards (predict / reason / observe / ask) ----------
 const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const opts = list => `<div class="opts">${list.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${'ABC'[i]}</span>${t(o)}</button>`).join('')}</div>`;
 function card(c) {
-  const el = $('#card'); el.className = 'card ' + c.kind; el.hidden = false; hideSay(); hideHand(); idle = 0;
-  if (c.kind === 'predict') el.innerHTML = `<p class="kicker"><i class="ic q"></i>Predict</p><h3>${c.q}</h3><div class="opts">${c.options.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${'ABC'[i]}</span>${o}</button>`).join('')}</div>`;
-  if (c.kind === 'observe') el.innerHTML = `<p class="kicker"><i class="ic eye"></i>What happened</p>${c.html}<button class="btn primary ok">${c.ok}</button>`;
-  if (c.kind === 'button') el.innerHTML = `<button class="btn primary ok">${c.ok}</button>`;
-  if (c.kind === 'ask') el.innerHTML = `<p class="kicker"><i class="ic q"></i>Think</p><h3>${c.q}</h3><div class="opts">${c.options.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${'ABC'[i]}</span>${o}</button>`).join('')}</div><p class="why" hidden></p><button class="btn primary ok" hidden>Next ›</button>`;
-  const lines = c.say || ((c.kind === 'predict' || c.kind === 'ask') ? [[c.q, 'pema']] : []);
-  if (lines.length) { const k = el.querySelector('.kicker'); const rb = document.createElement('button'); rb.className = 'replay'; rb.setAttribute('aria-label', 'Hear it again'); rb.innerHTML = SPK; rb.addEventListener('click', async () => { sound.tap(); for (const [t, w] of lines) { if (el.hidden) return; await speak(t, w); } }); k.appendChild(rb); }
+  const el = $('#card'); el.className = 'card ' + c.kind; el.hidden = false; hideHand(); idle = 0;
+  if (c.kind === 'predict') el.innerHTML = `<p class="kicker"><i class="ic q"></i>${t('Predict')}</p><h3>${t(c.q)}</h3>${opts(c.options)}`;
+  if (c.kind === 'reason') el.innerHTML = `<p class="kicker"><i class="ic q"></i>${t('Predict: your reason')}</p><p class="pre"><b>${t('Your prediction:')}</b> ${t(c.pre)}</p><h3>${t(c.q)}</h3>${opts(c.options)}`;
+  if (c.kind === 'observe') el.innerHTML = `<p class="kicker"><i class="ic eye"></i>${t('Observe')}</p>${c.html}<button class="btn primary ok">${t(c.ok)}</button>`;
+  if (c.kind === 'button') el.innerHTML = `<button class="btn primary ok">${t(c.ok)}</button>`;
+  if (c.kind === 'ask') el.innerHTML = `<p class="kicker"><i class="ic q"></i>${t('Explain')}</p><h3>${t(c.q)}</h3>${opts(c.options)}<p class="why" hidden></p><button class="btn primary ok" hidden>${t('Next ›')}</button>`;
+  const lines = c.say || (['predict', 'reason', 'ask'].includes(c.kind) ? [c.q] : []);
+  if (lines.length) { const k = el.querySelector('.kicker'); const rb = document.createElement('button'); rb.className = 'replay'; rb.setAttribute('aria-label', t('Hear it again')); rb.innerHTML = SPK; rb.addEventListener('click', async () => { sound.tap(); for (const s of lines) { if (el.hidden) return; await speak(s); } }); k.appendChild(rb); }
   gsap.fromTo(el, { opacity: 0, x: 40, rotate: 1.5 }, { opacity: 1, x: 0, rotate: 0, duration: 0.45, ease: 'power3.out' });
   gsap.from(el.querySelectorAll('.opt, .verdict, p:not(.kicker), .ok:not([hidden])'), { opacity: 0, y: 10, duration: 0.3, stagger: 0.06, delay: 0.15 });
-  if (c.kind === 'predict' || c.kind === 'ask') speak(c.q, 'pema');
-  if (c.say) (async () => { for (const [t, w] of c.say) { if (el.hidden) return; await speak(t, w); } })();
+  if (['predict', 'reason', 'ask'].includes(c.kind)) speak(c.q);
+  if (c.say) (async () => { for (const s of c.say) { if (el.hidden) return; await speak(s); } })();
   return new Promise(res => {
     el.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
       const i = +b.dataset.i; sound.tap(); idle = 0;
-      if (c.kind === 'predict') { b.classList.add('picked'); el.querySelectorAll('.opt').forEach(x => x.disabled = true); gsap.to(b, { scale: 1.03, duration: 0.12, yoyo: true, repeat: 1 }); voice.stop(); setTimeout(() => { closeCard(); res(i); }, 380); return; }
-      const ok = i === c.correct; b.classList.add(ok ? 'right' : 'wrong'); const w = el.querySelector('.why'); w.hidden = false; w.textContent = c.whys[i]; w.className = 'why ' + (ok ? 'good' : 'meh'); speak(c.whys[i], 'grandpa');
+      if (c.kind === 'predict' || c.kind === 'reason') { b.classList.add('picked'); el.querySelectorAll('.opt').forEach(x => x.disabled = true); gsap.to(b, { scale: 1.03, duration: 0.12, yoyo: true, repeat: 1 }); voice.stop(); setTimeout(() => { closeCard(); res(i); }, 380); return; }
+      const ok = i === c.correct; b.classList.add(ok ? 'right' : 'wrong'); const w = el.querySelector('.why'); w.hidden = false; w.textContent = t(c.whys[i]); w.className = 'why ' + (ok ? 'good' : 'meh'); speak(c.whys[i]);
       ok ? sound.right() : (sound.wrong(), gsap.fromTo(b, { x: -6 }, { x: 0, duration: 0.4, ease: 'elastic.out(1, 0.3)' }));
       gsap.from(w, { opacity: 0, y: 6, duration: 0.3 });
       if (ok) { el.querySelectorAll('.opt').forEach(x => x.disabled = true); const n = el.querySelector('.ok'); n.hidden = false; gsap.from(n, { scale: 0.8, opacity: 0, duration: 0.35, ease: 'back.out(2)' }); } else b.disabled = true;
@@ -144,7 +183,7 @@ function renderTray() {
   for (const it of tray) {
     if (it.used) continue;
     const b = document.createElement('button'); b.className = 'part' + (selected === it.uid ? ' on' : '') + (it.result != null ? (it.result ? ' yes' : ' no') : ''); b.dataset.uid = it.uid;
-    b.innerHTML = `<i class="plate"><img alt="" src="${icon(it.type)}"></i><span>${PART[it.type].name}</span>${it.result != null ? `<em>${it.result ? 'glows' : 'dark'}</em>` : ''}`; b.setAttribute('aria-label', PART[it.type].name + (it.result != null ? (it.result ? ', bulb glows' : ', bulb stays dark') : ''));
+    b.innerHTML = `<i class="plate"><img alt="" src="${icon(it.type)}"></i><span>${pname(it.type)}</span>${it.result != null ? `<em>${t(it.result ? 'glows' : 'dark')}</em>` : ''}`; b.setAttribute('aria-label', pname(it.type) + (it.result != null ? ', ' + t(it.result ? 'bulb glows' : 'bulb stays dark') : ''));
     b.setAttribute('aria-pressed', selected === it.uid);
     b.addEventListener('click', () => { sound.unlock(); sound.tap(); pick(it); });
     box.appendChild(b);
@@ -175,7 +214,7 @@ function fly(uid, slotId) {
   });
 }
 async function placeInto(slotId) {
-  const it = tray.find(t => t.uid === selected); if (!it) return; const s = board.slots.get(slotId);
+  const it = tray.find(x => x.uid === selected); if (!it) return; const s = board.slots.get(slotId);
   if (!s.accepts.includes(it.type)) return;
   selected = null; idle = 0; hideHand(); if (!progress.tut) { progress.tut = true; save(); }
   if (isTest(it.type)) {
@@ -185,37 +224,38 @@ async function placeInto(slotId) {
     await fly(it.uid, slotId); board.place(slotId, it.type); sound.clack(); busy++; await new Promise(r => setTimeout(r, 900)); busy--;
     const b = board.brightness('bulb'), glows = b > 0.15, right = (g === 0) === glows; it.result = glows;
     renderTray(); if (known) return;
-    tested.set(it.type, { glows, right }); right ? sound.right() : sound.wrong();
+    tested.set(it.type, { glows, right }); right ? sound.right() : sound.wrong(); S.pn++; if (right) S.p++;
     const res = glows ? (b < 0.4 ? SAY.dim : SAY.glows) : SAY.dark;
-    toast(`${PART[it.type].name}: ${res.charAt(0).toLowerCase() + res.slice(1).replace(/[.!]$/, '')}. ${right ? SAY.testRight : SAY.testSurprise}`, right);
-    (async () => { await speak(res, 'narrator'); await speak(right ? SAY.testRight : SAY.testSurprise, 'narrator'); })();
+    toast(`${pname(it.type)}: ${t(res)} ${t(right ? SAY.testRight : SAY.testSurprise)}`, right);
+    (async () => { await speak(res); await speak(right ? SAY.testRight : SAY.testSurprise); })();
     renderResults(); gsap.from(`#results li:last-child`, { scale: 0.6, opacity: 0, duration: 0.4, ease: 'back.out(2)' }); return;
   }
   it.used = true; await fly(it.uid, slotId); renderTray(); board.place(slotId, it.type, { flip: it.flip, open: true }); sound.clack();
 }
 function returnToTray(slotId) {
   const s = board.slots.get(slotId); if (!s || !s.item) return; const type = s.item.type; board.remove(slotId); sound.tap(); idle = 0;
-  const t = tray.find(x => x.type === type && x.used); if (t) { t.used = false; t.fresh = true; } else tray.push({ type, uid: Math.random().toString(36).slice(2), fresh: true }); renderTray();
+  const x = tray.find(y => y.type === type && y.used); if (x) { x.used = false; x.fresh = true; } else tray.push({ type, uid: Math.random().toString(36).slice(2), fresh: true }); renderTray();
 }
 function renderResults() {
   const box = $('#results'); const yes = [], no = [];
-  for (const [t, r] of tested) (r.glows ? yes : no).push(`<li><img alt="" src="${icon(t)}"><span>${PART[t].name}</span>${r.right ? '' : '<i title="Surprise">!</i>'}</li>`);
-  box.innerHTML = `<div><h4>Bulb glows</h4><ul>${yes.join('') || '<li class="empty">Test something</li>'}</ul></div><div><h4>Bulb stays dark</h4><ul>${no.join('') || '<li class="empty">Test something</li>'}</ul></div>`;
+  for (const [k, r] of tested) (r.glows ? yes : no).push(`<li><img alt="" src="${icon(k)}"><span>${pname(k)}</span>${r.right ? '' : `<i title="${t('Surprise!')}">!</i>`}</li>`);
+  const empty = `<li class="empty">${t('Test something')}</li>`;
+  box.innerHTML = `<div><h4>${t('Bulb glows')}</h4><ul>${yes.join('') || empty}</ul></div><div><h4>${t('Bulb stays dark')}</h4><ul>${no.join('') || empty}</ul></div>`;
 }
 let toastT = null;
-function toast(t, ok) { const el = $('#toast'); el.textContent = t; el.className = 'toast ' + (ok ? 'ok' : 'no'); el.hidden = false; gsap.fromTo(el, { opacity: 0, y: 14, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: 'back.out(2)' }); clearTimeout(toastT); toastT = setTimeout(() => gsap.to(el, { opacity: 0, duration: 0.3, onComplete: () => el.hidden = true }), 3800); }
+function toast(text, ok) { const el = $('#toast'); el.textContent = text; el.className = 'toast ' + (ok ? 'ok' : 'no'); el.hidden = false; gsap.fromTo(el, { opacity: 0, y: 14, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: 'back.out(2)' }); clearTimeout(toastT); toastT = setTimeout(() => gsap.to(el, { opacity: 0, duration: 0.3, onComplete: () => el.hidden = true }), 3800); }
 function flashBulbs() { if (reduceMotion) return; gsap.fromTo('#flash', { opacity: 0.4 }, { opacity: 0, duration: 1 }); }
 
 // ---------- DOM handles over the 3D board ----------
 const handles = $('#handles'); const H = new Map();
 function handle(key, cls, html, onClick, label) {
   let b = H.get(key); if (!b) { b = document.createElement('button'); b.addEventListener('click', e => { e.stopPropagation(); idle = 0; hideHand(); b._fn && b._fn(); }); handles.appendChild(b); H.set(key, b); gsap.from(b, { scale: 0, duration: 0.35, ease: 'back.out(2.5)' }); }
-  b._fn = onClick; if (b.dataset.html !== html) { b.innerHTML = html; b.dataset.html = html; } b.className = 'hd ' + cls; b.dataset.seen = '1'; if (label) b.setAttribute('aria-label', label); return b;
+  b._fn = onClick; if (b.dataset.html !== html) { b.innerHTML = html; b.dataset.html = html; } b.className = 'hd ' + cls; b.dataset.seen = '1'; if (label) b.setAttribute('aria-label', t(label)); return b;
 }
 function updateHandles() {
   for (const b of H.values()) b.dataset.seen = '';
   if (playing && L && $('#understand').hidden && !busy) {
-    const sel = tray.find(t => t.uid === selected);
+    const sel = tray.find(x => x.uid === selected);
     for (const s of board.slots.values()) {
       if (!s.item || (s.tester && sel && isTest(sel.type))) {
         const ok = sel && s.accepts.includes(sel.type); const p = board.slotScreen(s.id);
@@ -225,9 +265,8 @@ function updateHandles() {
       if (s.item && !s.item.drawing) {
         const it = s.item, p = board.partScreen(s.id, it.type === 'switch' ? 0.75 : it.type === 'cell' ? 0.95 : 0.55);
         if (!p) continue;
-        if (it.type === 'switch') { const b = handle('sw:' + s.id, 'tog' + (it.open ? '' : ' on'), it.open ? '<i></i>OFF' : '<i></i>ON', () => toggleSwitch(s.id), 'Switch'); b.style.left = p.x + '%'; b.style.top = p.y + '%'; }
-        else if (it.type === 'cell') { const b = handle('fl:' + s.id, 'flip', '⟲&nbsp; Turn', () => { sound.tap(); board.flip(s.id); }, 'Turn the cell around'); b.style.left = p.x + '%'; b.style.top = p.y + '%';
-          if ((L.removable || []).includes(s.id)) { const q = board.partScreen(s.id, 0.2); const r = handle('rm:' + s.id, 'rm', '↩', () => returnToTray(s.id), 'Take it out'); r.style.left = (q.x + 4.2) + '%'; r.style.top = (q.y + 3) + '%'; } }
+        if (it.type === 'switch') { const b = handle('sw:' + s.id, 'tog' + (it.open ? '' : ' on'), `<i></i>${t(it.open ? 'OFF' : 'ON')}`, () => toggleSwitch(s.id), 'Switch'); b.style.left = p.x + '%'; b.style.top = p.y + '%'; }
+        else if (it.type === 'cell') { const b = handle('fl:' + s.id, 'flip', `⟲&nbsp; ${t('Turn')}`, () => { sound.tap(); board.flip(s.id); }, 'Turn the cell around'); b.style.left = p.x + '%'; b.style.top = p.y + '%'; }
         else if (!s.tester && (L.removable || []).includes(s.id)) { const b = handle('rm:' + s.id, 'rm', '↩', () => returnToTray(s.id), 'Take it out'); b.style.left = p.x + '%'; b.style.top = p.y + '%'; }
       }
     }
@@ -235,14 +274,17 @@ function updateHandles() {
   for (const [k, b] of H) if (!b.dataset.seen) { b.remove(); H.delete(k); }
 }
 function toggleSwitch(id) { const it = board.items.get(id); if (!it) return; board.toggle(id); toggles++; it.open ? sound.on_() : sound.off(); }
-function hint(s) { const t = tray.filter(x => !x.used && s.accepts.includes(x.type)); if (t.length) { selected = t[0].uid; renderTray(); toast(SAY.tapPlus, true); speak(SAY.tapPlus, 'grandpa'); } }
+function hint(s) { const x = tray.filter(y => !y.used && s.accepts.includes(y.type)); if (x.length) { selected = x[0].uid; renderTray(); toast(t(SAY.tapPlus), true); speak(SAY.tapPlus); } }
+
+// ---------- the current-dots key ----------
+function syncLegend() { $('#legend').hidden = !board.showCurrent; }
 
 // ---------- tutorial hand + idle nudges ----------
 const hand = $('#hand');
 let handTl = null;
 function hideHand() { if (handTl) { handTl.kill(); handTl = null; } hand.hidden = true; $('#tip').hidden = true; }
 function at(el) { const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x: (r.left + r.width / 2 - s.left) / s.width * 100, y: (r.top + r.height / 2 - s.top) / s.height * 100 }; }
-function tip(text, p) { const t = $('#tip'); t.textContent = text; t.hidden = false; t.style.left = Math.min(80, Math.max(20, p.x)) + '%'; t.style.top = Math.max(8, p.y - 13) + '%'; gsap.fromTo(t, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3 }); }
+function tip(text, p) { const el = $('#tip'); el.textContent = t(text); el.hidden = false; el.style.left = Math.min(80, Math.max(20, p.x)) + '%'; el.style.top = Math.max(8, p.y - 13) + '%'; gsap.fromTo(el, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3 }); }
 // Point at a spot (percent of the stage) and tap it, again and again.
 function pointAt(p, from) {
   hideHand(); hand.hidden = false; const set = q => { hand.style.left = q.x + '%'; hand.style.top = q.y + '%'; };
@@ -253,19 +295,19 @@ function pointAt(p, from) {
 }
 // First time only: show "tap the part, then tap the place".
 function tutorialStep1() {
-  const card = $('.tray .part:not(.yes):not(.no)'); if (!card) return; const p = at(card); pointAt(p); tip(SAY.tapPart, p); speak(SAY.tapPart, 'grandpa');
+  const c = $('.tray .part:not(.yes):not(.no)'); if (!c) return; const p = at(c); pointAt(p); tip(SAY.tapPart, p); speak(SAY.tapPart);
 }
 function tutorialStep2() {
-  const b = $('.hd.slot.ready'); if (!b) { setTimeout(tutorialStep2, 120); return; } const p = at(b), c = $('.part.on'); pointAt(p, c ? at(c) : null); tip(SAY.tapPlus, p); speak(SAY.tapPlus, 'grandpa');
+  const b = $('.hd.slot.ready'); if (!b) { setTimeout(tutorialStep2, 120); return; } const p = at(b), c = $('.part.on'); pointAt(p, c ? at(c) : null); tip(SAY.tapPlus, p); speak(SAY.tapPlus);
 }
-// What should the child do next? Used by idle nudges.
+// What should the learner do next? Used by idle nudges. Reads the English goal, whatever the language on screen.
 function nextAction() {
-  const goal = ($('#goal span').textContent || '').toLowerCase();
+  const goal = ($('#panel').dataset.goal || '').toLowerCase();
   if (!$('#card').hidden) { const b = $('#card .ok:not([hidden])'); return b ? { el: b, text: SAY.tapCard } : null; }
-  if (/switch/.test(goal) || /off, then on/.test(goal)) { const b = $('.hd.tog'); if (b) return { el: b, text: SAY.tapSwitch }; }
-  if (/turn it around/.test(goal)) { const b = $('.hd.flip:last-of-type') || $('.hd.flip'); if (b) return { el: [...document.querySelectorAll('.hd.flip')].pop(), text: SAY.tapTurn }; }
+  if (/switch on/.test(goal) || /off, then on/.test(goal)) { const b = $('.hd.tog'); if (b) return { el: b, text: SAY.tapSwitch }; }
+  if (/around/.test(goal)) { const b = [...document.querySelectorAll('.hd.flip')].pop(); if (b) return { el: b, text: SAY.tapTurn }; }
   if (/take out/.test(goal)) { const b = $('.hd.rm'); if (b) return { el: b, text: SAY.tapRemove }; }
-  const sel = tray.find(t => t.uid === selected);
+  const sel = tray.find(x => x.uid === selected);
   if (sel) { const b = $('.hd.slot.ready'); if (b) return { el: b, text: SAY.tapPlus }; }
   const parts = [...document.querySelectorAll('.tray .part')].filter(p => !p.classList.contains('yes') && !p.classList.contains('no'));
   if (parts.length) return { el: parts[parts.length - 1], text: L && L.id === 3 ? SAY.tapTest : SAY.tapPart };
@@ -273,124 +315,101 @@ function nextAction() {
   return null;
 }
 function nudge() {
-  const n = nextAction(); if (!n || !n.el) return; nudges++; const p = at(n.el); pointAt(p); tip(n.text, p); speak(n.text, 'grandpa');
+  const n = nextAction(); if (!n || !n.el) return; nudges++; const p = at(n.el); pointAt(p); tip(n.text, p); speak(n.text);
+  const h = $('#step-how'); if (!h.hidden) { h.classList.remove('nudge'); void h.offsetWidth; h.classList.add('nudge'); }
   sendGameEvent('nudgeShown', { level: L && L.id, count: nudges });
 }
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { idle = 0; if (!hand.hidden && !handTl?.vars?.keep) { if (progress.tut) hideHand(); } }, true));
 
-// ---------- house complete → what we found out → light the house ----------
+// ---------- activity complete → (sort) → what we learned → check your understanding ----------
 async function complete() {
-  setGoal(''); hideHand(); progress.done[L.id] = 1; save(); sendGameEvent('levelCompleted', { level: L.id }); sound.win(); flashBulbs();
-  backGlows(L.id);
-  await new Promise(r => setTimeout(r, 2200));
+  hideHand(); progress.done[L.id] = 1; save(); sendGameEvent('levelCompleted', { level: L.id }); sound.win(); flashBulbs();
+  step('explain', 'Activity complete. Read what we learned.');
+  await new Promise(r => setTimeout(r, 1400));
   const U = L.understand, box = $('#understand'); box.hidden = false; const my = run;
-  box.innerHTML = `<div class="un-card"><div class="un-left"><div class="un-head"><span class="badge">${L.id}</span><div><p class="kicker">You discovered · ${L.grade}</p><h2>${L.science}</h2></div></div><ol>${U.lines.map(l => `<li>${l}</li>`).join('')}</ol></div><div class="un-right"><div class="un-quiz" hidden></div><div class="un-foot"><button class="chip un-skip">Skip ›</button><button class="btn primary un-next" hidden>Light up house ${L.id} ›</button></div></div></div>`;
-  gsap.fromTo(box, { opacity: 0 }, { opacity: 1, duration: 0.4 }); gsap.fromTo(box.querySelector('.un-card'), { y: 40, scale: 0.96 }, { y: 0, scale: 1, duration: 0.6, ease: 'power3.out' });
-  gsap.from(box.querySelector('.badge'), { scale: 0, rotate: -90, duration: 0.6, ease: 'back.out(2)', delay: 0.2 });
+  if (U.sort) { await sortResults(box); if (my !== run || box.hidden) return; }
+  const last = L.id === LEVELS.length, nextLabel = last ? 'Finish ›' : 'Next activity ›';
+  const score = S.pn ? `<p class="un-score">${t('Your predictions: {0} of {1} right', S.p, S.pn)}${S.rn ? ` · ${t('Your reasons: {0} of {1} right', S.r, S.rn)}` : ''}</p>` : '';
+  const terms = U.terms ? `<div class="terms"><p class="kicker">${t('Key words and symbols')}</p><div>${U.terms.map(x => `<span class="term">${x.sym ? SYM[x.sym] : ''}<b>${t(x.term)}</b></span>`).join('')}</div></div>` : '';
+  box.innerHTML = `<div class="un-card"><div class="un-left"><div class="un-head"><span class="badge">✓</span><div><p class="kicker">${t('Activity {0} complete · What we learned', L.id)}</p><h2>${t(L.science)}</h2></div></div>${score}<ol>${U.lines.map(l => `<li>${t(l)}</li>`).join('')}</ol></div><div class="un-right">${terms}<div class="un-quiz" hidden></div><div class="un-foot"><button class="chip un-skip">${t('Show all ›')}</button><button class="chip un-list" hidden>${t('All activities')}</button><button class="btn primary un-next" hidden>${t(nextLabel)}</button></div></div></div>`;
+  gsap.fromTo(box, { opacity: 0 }, { opacity: 1, duration: 0.4 }); gsap.fromTo(box.querySelector('.un-card'), { y: 30 }, { y: 0, duration: 0.5, ease: 'power3.out' });
   let skip = false; box.querySelector('.un-skip').addEventListener('click', () => { skip = true; voice.stop(); box.querySelectorAll('li').forEach(l => l.classList.add('on')); });
   const lis = box.querySelectorAll('li');
-  for (let i = 0; i < lis.length && !skip; i++) { if (my !== run || box.hidden) return; lis[i].classList.add('on'); gsap.from(lis[i], { x: -14, duration: 0.4 }); await speak(U.lines[i], 'grandpa'); await new Promise(r => setTimeout(r, 450)); }
-  box.querySelectorAll('li').forEach(l => l.classList.add('on')); box.querySelector('.un-skip').remove();
-  const Q = U.quiz, qb = box.querySelector('.un-quiz'); qb.hidden = false; const uc = box.querySelector('.un-card'); const st = uc.getBoundingClientRect(); uc.classList.add('two'); gsap.from(uc, { width: st.width, duration: 0.5, ease: 'power2.inOut', clearProps: 'width' });
-  qb.innerHTML = `<p class="kicker">In real life</p><h3>${Q.q}</h3><div class="opts">${Q.options.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${'ABC'[i]}</span>${o}</button>`).join('')}</div><p class="why" hidden></p>`;
-  gsap.fromTo(qb, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4 }); gsap.from(qb.querySelectorAll('.opt'), { opacity: 0, y: 10, stagger: 0.07, delay: 0.2 }); speak(Q.q, 'pema');
-  qb.scrollIntoView && qb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  await speak(SAY.done);
+  for (let i = 0; i < lis.length && !skip; i++) { if (my !== run || box.hidden) return; lis[i].classList.add('on'); gsap.from(lis[i], { x: -10, duration: 0.4 }); await speak(U.lines[i]); await new Promise(r => setTimeout(r, 350)); }
+  if (my !== run || box.hidden) return;
+  box.querySelectorAll('li').forEach(l => l.classList.add('on')); box.querySelector('.un-skip')?.remove();
+  const Q = U.quiz, qb = box.querySelector('.un-quiz'); qb.hidden = false; const uc = box.querySelector('.un-card'); uc.classList.add('two');
+  qb.innerHTML = `<p class="kicker">${t('Check your understanding')}</p><h3>${t(Q.q)}</h3>${opts(Q.options)}<p class="why" hidden></p>`;
+  gsap.fromTo(qb, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4 }); speak(Q.q);
   let tries = 0;
-  qb.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.i, ok = i === Q.correct; tries++; b.classList.add(ok ? 'right' : 'wrong'); const w = qb.querySelector('.why'); w.hidden = false; w.textContent = Q.why[i]; w.className = 'why ' + (ok ? 'good' : 'meh'); speak(Q.why[i], 'grandpa'); ok ? sound.right() : sound.wrong();
+  qb.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.i, ok = i === Q.correct; tries++; b.classList.add(ok ? 'right' : 'wrong'); const w = qb.querySelector('.why'); w.hidden = false; w.textContent = t(Q.why[i]); w.className = 'why ' + (ok ? 'good' : 'meh'); speak(Q.why[i]); ok ? sound.right() : sound.wrong();
     if (!ok) gsap.fromTo(b, { x: -6 }, { x: 0, duration: 0.4, ease: 'elastic.out(1, 0.3)' });
-    if (ok) { sendGameEvent('quizAnswered', { level: L.id, firstTry: tries === 1 }); qb.querySelectorAll('.opt').forEach(x => x.disabled = true); const n = box.querySelector('.un-next'); n.hidden = false; gsap.fromTo(n, { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(2)' }); n.scrollIntoView && n.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } else b.disabled = true; }));
-  box.querySelector('.un-next').addEventListener('click', () => { sound.tap(); voice.stop(); const id = L.id; cut(() => { box.hidden = true; openMap(id); }, bulbAt()); });
+    if (ok) { progress.stats[L.id] = { ...S, q: tries === 1 }; save();
+      sendGameEvent('quizAnswered', { level: L.id, firstTry: tries === 1 }); qb.querySelectorAll('.opt').forEach(x => x.disabled = true); const n = box.querySelector('.un-next'), l = box.querySelector('.un-list'); n.hidden = false; l.hidden = last; gsap.fromTo(n, { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(2)' }); n.scrollIntoView && n.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } else b.disabled = true; }));
+  box.querySelector('.un-next').addEventListener('click', () => { sound.tap(); voice.stop(); box.hidden = true; if (last) openHome(true); else startLevel(L.id + 1); });
+  box.querySelector('.un-list').addEventListener('click', () => { sound.tap(); voice.stop(); box.hidden = true; openHome(); });
 }
-
-let mapFx = false;
-// ---------- the payoff behind the board ----------
-// During play the valley painting is shifted so its houses sit just above the table; their windows glow
-// for every house already lit, and the house you just finished lights up behind the board.
-const PLAY_BG = { scale: 1.2, top: -36 }; // background-size 120%, offset −36% of the stage height
-const toPlay = ([x, y]) => ({ x: (x - 50) * PLAY_BG.scale + 50, y: PLAY_BG.top + y * PLAY_BG.scale });
-function backGlows(justLit) {
-  const host = $('#back-glows'); host.innerHTML = '';
-  HOUSES.forEach((h, i) => { const lv = LEVELS[i]; if (!lv || !progress.done[lv.id]) return; const p = toPlay(h), g = document.createElement('i'); g.className = 'glow on'; g.style.left = p.x + '%'; g.style.top = p.y + '%'; host.appendChild(g);
-    if (lv.id === justLit) { g.classList.remove('on'); const r = document.createElement('i'); r.className = 'rays'; r.style.left = p.x + '%'; r.style.top = p.y + '%'; host.appendChild(r);
-      setTimeout(() => { g.classList.add('on'); sound.on_(); gsap.fromTo(r, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, rotate: 20, duration: 1, ease: 'power2.out', onComplete: () => gsap.to(r, { opacity: 0, duration: 0.8, onComplete: () => r.remove() }) }); }, 500); } });
-}
-function bulbAt() { const p = board.items.has('bulb') ? board.partScreen('bulb', 1.2) : null; return p || { x: 50, y: 40 }; }
-
-// ---------- the village (level select + the payoff) ----------
-function openMap(justLit) {
-  show('s-map'); if (!mapFx) { mapFx = true; sky($('#map .layer'), 15); fireflies($('#map .layer')); } const m = $('#map .layer'); m.querySelectorAll('.house, .glow, .rays').forEach(x => x.remove()); $('#finale').hidden = true;
-  const doneN = LEVELS.filter(l => progress.done[l.id]).length, all = doneN === LEVELS.length;
-  HOUSES.forEach(([x, y], i) => {
-    const lv = LEVELS[i], lit = lv && progress.done[lv.id], open = lv && (i === 0 || progress.done[LEVELS[i - 1].id] || lit);
-    const g = document.createElement('i'); g.className = 'glow' + (lit ? ' on' : ''); g.style.left = x + '%'; g.style.top = y + '%'; m.appendChild(g);
-    if (!lv) return;
-    const b = document.createElement('button'); b.className = 'house' + (lit ? ' lit' : '') + (open ? '' : ' locked') + (open && !lit ? ' next' : ''); b.disabled = !open; b.style.left = x + '%'; b.style.top = (y - 7) + '%';
-    b.innerHTML = `<span>${lit ? '✓' : lv.id}</span><b>${lv.title}</b>`; b.setAttribute('aria-label', `House ${lv.id}: ${lv.title}${lit ? ', lit' : open ? '' : ', locked'}`);
-    b.addEventListener('click', () => { sound.unlock(); sound.tap(); cut(() => beat(lv.id), { x, y }); }); m.appendChild(b);
-    if (lit && lv.id === justLit) { g.classList.remove('on'); b.classList.remove('lit'); b.querySelector('span').textContent = lv.id; lightUp(g, b, x, y, lv.id); }
+// Activity 3: the learner sorts their own test results into conductors and insulators (tap a thing, then its group).
+function sortResults(box) {
+  const items = [...tested.keys()];
+  box.innerHTML = `<div class="un-card sort-card"><p class="kicker">${t('Explain · Sort your results')}</p><h2>${t(SAY.sortQ)}</h2>
+    <p class="sort-help">${t('Conductors let current pass, so the bulb glows. Insulators do not let current pass, so the bulb stays dark.')} <b>${t(SAY.sortHow)}</b></p>
+    <div class="sort-chips">${items.map(k => `<button class="sort-chip" data-k="${k}"><img alt="" src="${icon(k)}">${pname(k)}</button>`).join('')}</div>
+    <div class="sort-boxes"><div class="sort-box" data-c="1" role="button" tabindex="0"><b>${t('Conductors')}</b><span>${t('let current pass')}</span><div class="in"></div></div><div class="sort-box" data-c="0" role="button" tabindex="0"><b>${t('Insulators')}</b><span>${t('do not let current pass')}</span><div class="in"></div></div></div>
+    <p class="why" hidden></p></div>`;
+  gsap.fromTo(box, { opacity: 0 }, { opacity: 1, duration: 0.4 });
+  (async () => { await speak(SAY.sortQ); await speak(SAY.sortHow); })();
+  let sel = null;
+  return new Promise(res => {
+    const why = box.querySelector('.why');
+    box.querySelectorAll('.sort-chip').forEach(c => c.addEventListener('click', () => { sound.tap(); box.querySelectorAll('.sort-chip').forEach(x => x.classList.toggle('on', x === c && sel !== c)); sel = sel === c ? null : c; box.querySelectorAll('.sort-box').forEach(b => b.classList.toggle('ready', !!sel)); }));
+    box.querySelectorAll('.sort-box').forEach(bx => bx.addEventListener('click', () => {
+      if (!sel) { speak(SAY.sortHow); return; }
+      const k = sel.dataset.k, isC = !!PART[k].conducts, ok = (bx.dataset.c === '1') === isC;
+      if (!ok) { sound.wrong(); why.hidden = false; why.className = 'why meh'; why.textContent = t(SAY.sortWrong); speak(SAY.sortWrong); gsap.fromTo(sel, { x: -6 }, { x: 0, duration: 0.4, ease: 'elastic.out(1, 0.3)' }); return; }
+      sound.right(); why.hidden = true; sel.classList.remove('on'); sel.tabIndex = -1; sel.setAttribute('aria-disabled', 'true'); bx.querySelector('.in').appendChild(sel); gsap.from(sel, { scale: 0.6, duration: 0.35, ease: 'back.out(2)' }); sel = null;
+      box.querySelectorAll('.sort-box').forEach(b => b.classList.remove('ready'));
+      if (!box.querySelector('.sort-chips .sort-chip')) { why.hidden = false; why.className = 'why good'; why.textContent = t(SAY.sortDone); speak(SAY.sortDone).then(() => setTimeout(res, 500)); }
+    }));
   });
-  $('#map-count').textContent = `${doneN} of ${LEVELS.length} houses lit`;
-  const nxt = LEVELS.find(l => !progress.done[l.id]); const btn = $('#map-next');
-  btn.textContent = nxt ? (doneN ? `Next: ${nxt.title} ›` : `Start: ${nxt.title} ›`) : 'Play again ›'; btn.onclick = () => { sound.unlock(); sound.tap(); const i = LEVELS.indexOf(nxt || LEVELS[0]); cut(() => beat((nxt || LEVELS[0]).id), { x: HOUSES[i][0], y: HOUSES[i][1] }); };
-  if (!justLit) gsap.fromTo('#map .layer', { scale: 1.06 }, { scale: 1, duration: 2.4, ease: 'power2.out' }); else gsap.set('#map .layer', { scale: 1 });
-  gsap.fromTo('#s-map .map-bar > *', { y: 20, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, duration: 0.4, delay: 0.3, overwrite: true, clearProps: 'transform,opacity' });
-  if (all && justLit) setTimeout(finale, 2600);
-}
-// The camera leans in, the window glows, rays and a ring of light.
-function lightUp(g, b, x, y, n) {
-  const m = $('#map .layer'), rays = document.createElement('i'); rays.className = 'rays'; rays.style.left = x + '%'; rays.style.top = y + '%'; m.appendChild(rays);
-  gsap.set(m, { transformOrigin: `${x}% ${y}%` });
-  gsap.timeline({ delay: 0.6 })
-    .to(m, { scale: 1.6, duration: 1.3, ease: 'power2.inOut' }, 0)
-    .add(() => { g.classList.add('on'); sound.on_(); }, 1.1)
-    .fromTo(rays, { opacity: 0, scale: 0.3, rotate: 0 }, { opacity: 1, scale: 1, rotate: 25, duration: 1.2, ease: 'power2.out' }, 1.1).to(rays, { opacity: 0, duration: 0.8 }, 2.5)
-    .add(() => { speak(SAY.lit, 'pema'); b.classList.add('lit'); b.querySelector('span').textContent = '✓'; gsap.fromTo(b.querySelector('span'), { scale: 0.4 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' }); }, 1.4)
-    .to(m, { scale: 1, duration: 1.4, ease: 'power2.inOut' }, 2.8)
-    .add(() => rays.remove());
-}
-// All houses lit: the rest of the valley and the school come on, then a little celebration.
-async function finale() {
-  const m = $('#map .layer'); EXTRA.forEach(([x, y], k) => { const g = document.createElement('i'); g.className = 'glow'; g.style.left = x + '%'; g.style.top = y + '%'; m.appendChild(g); setTimeout(() => { g.classList.add('on'); sound.tone && sound.tone(520 + k * 60, 0.4, 'sine', 0.04); }, 300 + k * 280); });
-  sound.win(); const f = $('#finale'); f.hidden = false; gsap.fromTo(f, { opacity: 0 }, { opacity: 1, duration: 0.6, delay: 2.6 });
-  gsap.from('#finale h2, #finale p, #finale .row', { y: 20, opacity: 0, stagger: 0.15, delay: 2.9 });
-  sendGameEvent('explorationActivityCompleted', {});
-  await new Promise(r => setTimeout(r, 3000)); await speak(SAY.finale[0], 'narrator'); await speak(SAY.finale[1], 'pema'); await speak(SAY.finale[2], 'grandpa');
 }
 
-// ---------- story ----------
-let scene = null;
-function hook() {
-  show('s-story'); const root = $('#s-story'); if (scene) scene.stop();
-  scene = playValley({ root, speak, onDone: () => { scene = playScene({ root, place: 'Grandpa’s room', lines: HOOK.lines, props: HOOK.prop, label: HOOK.label, icon, speak, sound, last: 'Open the box ›',
-    onDone: () => { progress.story = true; save(); beat(1); } }); } });
-}
-function beat(id) {
-  const lv = LEVELS.find(l => l.id === id); if (!lv.beat) return startLevel(id);
-  show('s-story'); const root = $('#s-story'); if (scene) scene.stop();
-  voice.prefetch(lv.beat.lines.map(([w, t]) => [w, t]));
-  scene = playScene({ root, place: lv.beat.place, lines: lv.beat.lines, props: lv.beat.prop, label: lv.beat.label, icon, speak, sound, onDone: () => cut(() => startLevel(id), { x: 50, y: 40 }) });
+// ---------- home: the list of activities ----------
+const ACT_ICON = ['bulb', 'switch', 'coin', 'cell'];
+const scoreLine = st => st ? `${t('Predictions {0}/{1}', st.p, st.pn)}${st.rn ? ' · ' + t('Reasons {0}/{1}', st.r, st.rn) : ''}` : '';
+function openHome(finished) {
+  show('s-home'); applyStatic();
+  const doneN = LEVELS.filter(l => progress.done[l.id]).length, all = doneN === LEVELS.length;
+  const nxt = LEVELS.find(l => !progress.done[l.id]);
+  $('#acts').innerHTML = LEVELS.map(l => { const d = !!progress.done[l.id], isNext = nxt && nxt.id === l.id, st = progress.stats[l.id];
+    return `<button class="act${d ? ' done' : ''}${isNext ? ' next' : ''}" data-id="${l.id}" aria-label="${t('Activity {0}', l.id)}: ${t(l.title)}">
+      <span class="a-top"><span class="a-n">${l.id}</span><img alt="" src="${icon(ACT_ICON[l.id - 1])}"></span>
+      <b>${t(l.title)}</b><span class="a-learn">${t(l.learn)}</span>${d && st ? `<span class="a-score">${scoreLine(st)}</span>` : ''}
+      <span class="a-go">${d ? t('✓ Done · Try again') : t('Start ›')}</span></button>`; }).join('');
+  $('#acts').querySelectorAll('.act').forEach(b => b.addEventListener('click', () => { sound.unlock(); sound.tap(); startLevel(+b.dataset.id); }));
+  $('#home-count').textContent = all ? t('All 4 activities complete. Well done!') : t('{0} of {1} activities done', doneN, LEVELS.length);
+  const btn = $('#home-start'); btn.textContent = all ? t('Start again from 1 ›') : doneN ? t('Continue: Activity {0} ›', nxt.id) : t('Start Activity 1 ›');
+  btn.onclick = () => { sound.unlock(); sound.tap(); sendGameEvent('explorationActivityStarted', {}); startLevel((nxt || LEVELS[0]).id); };
+  $('#btn-lang').textContent = lang === 'hi' ? 'English' : 'हिंदी';
+  gsap.from('#acts .act', { y: 16, opacity: 0, stagger: 0.06, duration: 0.4, clearProps: 'transform,opacity' });
+  if (finished) { sendGameEvent('explorationActivityCompleted', {}); speak(SAY.allDone); }
 }
 
 // ---------- buttons ----------
-function go() { sound.unlock(); sound.tap(); sendGameEvent('explorationActivityStarted', {}); cut(() => (progress.story ? openMap() : hook()), { x: 50, y: 72 }); }
 // Unlock voice + sounds on the first tap or key press anywhere (Safari/iOS block audio started later otherwise).
 const unlockAudio = () => { voice.unlock(); sound.unlock(); };
 ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
-$('#btn-play').addEventListener('click', go);
-$('#btn-story').addEventListener('click', () => { sound.unlock(); sound.tap(); hook(); });
 $('#btn-back').addEventListener('click', back);
 $('#btn-reset').addEventListener('click', () => { sound.tap(); startLevel(L.id); });
-$('#btn-current').addEventListener('click', e => { sound.tap(); board.showCurrent = !board.showCurrent; e.currentTarget.setAttribute('aria-pressed', board.showCurrent); });
-$('#map-home').addEventListener('click', () => { sound.tap(); voice.stop(); show('s-title'); });
-$('#finale-again').addEventListener('click', () => { sound.tap(); progress.done = {}; save(); $('#finale').hidden = true; openMap(); });
-$('#finale-close').addEventListener('click', () => { sound.tap(); $('#finale').hidden = true; });
+$('#btn-current').addEventListener('click', e => { sound.tap(); board.showCurrent = !board.showCurrent; e.currentTarget.setAttribute('aria-pressed', board.showCurrent); syncLegend(); });
+$('#btn-lang').addEventListener('click', () => { sound.tap(); voice.stop(); progress.lang = lang === 'hi' ? 'en' : 'hi'; save(); setLang(progress.lang); syncToggles(); openHome(); });
 document.querySelectorAll('.btn-voice').forEach(b => b.addEventListener('click', () => { voice.on = !voice.on; progress.voice = voice.on; save(); if (!voice.on) voice.stop(); syncToggles(); sound.tap(); }));
 document.querySelectorAll('.btn-sfx').forEach(b => b.addEventListener('click', () => { sound.on = !sound.on; progress.sfx = sound.on; save(); syncToggles(); sound.tap(); }));
-function syncToggles() { document.querySelectorAll('.btn-voice').forEach(b => { b.setAttribute('aria-pressed', voice.on); b.title = voice.on ? 'Voice on' : 'Voice off'; }); document.querySelectorAll('.btn-sfx').forEach(b => { b.setAttribute('aria-pressed', sound.on); b.title = sound.on ? 'Sounds on' : 'Sounds off'; }); }
+function syncToggles() { document.querySelectorAll('.btn-voice').forEach(b => { b.setAttribute('aria-pressed', voice.on); b.title = t(voice.on ? 'Voice on' : 'Voice off'); }); document.querySelectorAll('.btn-sfx').forEach(b => { b.setAttribute('aria-pressed', sound.on); b.title = t(sound.on ? 'Sounds on' : 'Sounds off'); }); }
 syncToggles();
-// Back: from a house to the village; from the village to the title. Hosts can call window.__luv.back().
-function back() { sound.tap(); voice.stop(); run++; waits.forEach(w => w.reject && w.reject('cancel')); waits = []; closeCard(); if (scene) { scene.stop(); scene = null; }
-  if (!$('#s-play').hidden || !$('#s-story').hidden) openMap(); else if (!$('#s-map').hidden) show('s-title'); }
+// Back: from an activity to the list of activities. Hosts can call window.__luv.back().
+function back() { sound.tap(); voice.stop(); run++; waits.forEach(w => w.reject && w.reject('cancel')); waits = []; closeCard(); $('#understand').hidden = true; if (!$('#s-play').hidden) openHome(); }
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#teacher').hidden) $('#teacher').hidden = true; else back(); } if ((e.key === 't' || e.key === 'T') && !e.target.closest('input')) teacher();
   if ((e.key === 'q' || e.key === 'Q') && !e.target.closest('input')) { if ($('#teacher').hidden) teacher(); else $('#teacher').hidden = true; } });
 // QA: corner button (and the Q key) opens the jump panel on any screen.
@@ -398,12 +417,18 @@ $('#qa-btn').addEventListener('click', e => { e.stopPropagation(); if ($('#teach
 // ---------- full screen ----------
 const fsOK = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
 document.querySelectorAll('.btn-fs').forEach(b => { if (!fsOK) b.hidden = true; b.addEventListener('click', () => { sound.tap(); const d = document, el = d.documentElement; if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d); else (el.requestFullscreen || el.webkitRequestFullscreen).call(el).catch?.(() => {}); }); });
-// ---------- teacher shortcuts (press T, or hold the title for 2 s) ----------
-function teacher() { const t = $('#teacher'); t.hidden = false; gsap.fromTo(t.querySelector('.t-card'), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3 }); }
+// ---------- teacher panel: shortcuts + a report of this device's results (press T or Q, or hold the title 2 s) ----------
+function teacher() {
+  const el = $('#teacher'); el.hidden = false; applyStatic(el);
+  const yes = t('Yes'), no = t('No'), dash = '–';
+  $('#t-report').innerHTML = `<table><thead><tr><th>${t('Activity')}</th><th>${t('Done')}</th><th>${t('Predictions right')}</th><th>${t('Reasons right')}</th><th>${t('Check question, first try')}</th></tr></thead><tbody>${LEVELS.map(l => { const st = progress.stats[l.id];
+    return `<tr><td>${l.id} · ${t(l.title)}</td><td>${progress.done[l.id] ? yes : no}</td><td>${st ? `${st.p} / ${st.pn}` : dash}</td><td>${st && st.rn ? `${st.r} / ${st.rn}` : dash}</td><td>${st ? (st.q ? yes : no) : dash}</td></tr>`; }).join('')}</tbody></table>`;
+  gsap.fromTo(el.querySelector('.t-card'), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3 });
+}
 $('#teacher .t-close').addEventListener('click', () => { $('#teacher').hidden = true; });
-$('#teacher').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; const g = b.dataset.go; $('#teacher').hidden = true; sound.unlock(); voice.stop(); run++; waits.forEach(w => w.reject && w.reject('cancel')); waits = []; closeCard(); $('#understand').hidden = true; if (scene) { scene.stop(); scene = null; }
-  if (g === 'story') hook(); else if (g === 'map') openMap(); else if (g === 'finale') { LEVELS.forEach(l => progress.done[l.id] = 1); save(); openMap(LEVELS[LEVELS.length - 1].id); } else if (g === 'reset') { progress.done = {}; progress.story = false; progress.tut = false; save(); show('s-title'); } else startLevel(+g); });
-{ let holdT = null; const h1 = $('.title-box h1'); h1.addEventListener('pointerdown', () => { holdT = setTimeout(teacher, 2000); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => h1.addEventListener(ev, () => clearTimeout(holdT))); }
+$('#teacher').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; const g = b.dataset.go; $('#teacher').hidden = true; sound.unlock(); voice.stop(); run++; waits.forEach(w => w.reject && w.reject('cancel')); waits = []; closeCard(); $('#understand').hidden = true;
+  if (g === 'home') openHome(); else if (g === 'reset') { progress.done = {}; progress.stats = {}; progress.tut = false; save(); openHome(); } else startLevel(+g); });
+{ let holdT = null; const h1 = $('.home-head h1'); h1.addEventListener('pointerdown', () => { holdT = setTimeout(teacher, 2000); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => h1.addEventListener(ev, () => clearTimeout(holdT))); }
 // Tapping the 3D switch or a cell works too, not only their buttons.
 stage.addEventListener('click', e => {
   if (!playing || busy || e.target.closest('button, .card, .un-card')) return; const r = stage.getBoundingClientRect();
@@ -421,7 +446,7 @@ function frame(ts) {
   board.frame(dt); updateHandles(); checkWaits();
   if (L && L.meter) { const b = Math.min(1, board.brightness('bulb') / 1.15); $('#meter .fill').style.height = (b * 100) + '%'; }
   // Idle nudge: 8 s without a touch while something needs doing.
-  if ($('#understand').hidden && !busy && $('#say').hidden) { idle += dt; if (idle > (nudges ? 10 : 8) && hand.hidden) { idle = 0; nudge(); } }
+  if ($('#understand').hidden && !busy && !noteRes) { idle += dt; if (idle > (nudges ? 10 : 8) && hand.hidden) { idle = 0; nudge(); } }
   // Adaptive quality: if the first few seconds run slowly, turn off shadows and lower the resolution.
   // dt measures the frame before, so only count it when that frame actually drew (idle frames are free).
   if (drew && !board.low && frames < 60) { frames++; if (dt > 1 / 35) slow++; if (frames === 60 && slow > 30) { board.setQuality(true); dprCap = 1; size(); } }
@@ -429,14 +454,13 @@ function frame(ts) {
 }
 
 // ---------- boot: preload art with a progress bar ----------
-const pre = [IMG.valley, IMG.room, IMG.grandpa_anim, IMG.pema_anim, IMG.hand, ...Object.values(ICON)];
+const pre = [IMG.hand, ...Object.values(ICON)];
 let loaded = 0; const bar = $('#splash i');
 Promise.all(pre.map(u => new Promise(r => { const i = new Image(); i.onload = i.onerror = () => { loaded++; if (bar) bar.style.width = (loaded / pre.length * 100) + '%'; r(); }; i.src = u; }))).then(() => {
   size();
-  document.documentElement.style.setProperty('--valley', `url(${IMG.valley})`); hand.querySelector('.f').style.backgroundImage = `url(${IMG.hand})`;
-  const sp = $('#splash'); gsap.to(sp, { opacity: 0, duration: 0.4, onComplete: () => sp.remove() }); show('s-title'); sky($('#s-title'), 16); setTimeout(() => board.warm(), 600);
-  gsap.from('.title-box > *', { y: 24, opacity: 0, stagger: 0.12, duration: 0.6, ease: 'power3.out' });
+  hand.querySelector('.f').style.backgroundImage = `url(${IMG.hand})`;
+  const sp = $('#splash'); gsap.to(sp, { opacity: 0, duration: 0.4, onComplete: () => sp.remove() }); openHome(); setTimeout(() => board.warm(), 600);
   requestAnimationFrame(frame);
 });
 addEventListener('error', e => console.warn('LUV error', e.message));
-window.__luv = { startLevel, openMap, beat, hook, back, board, get L() { return L; }, progress, voice };
+window.__luv = { startLevel, openHome, back, board, get L() { return L; }, progress, voice, setLang: l => { progress.lang = l; save(); setLang(l); openHome(); } };

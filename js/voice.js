@@ -1,6 +1,6 @@
 // Voice-over: every line has a pre-made clip (neural TTS, baked offline), so the voice is the same on
 // every device and never stutters. If a clip is missing (or the browser blocks audio), the device's
-// own speech voice reads the line instead, with one fixed voice per character so it stays steady.
+// own speech voice reads the line instead, with one fixed voice per language so it stays steady.
 import { VO } from './vo-clips.js';
 
 // 0.1 s of silence as a WAV blob (used only to unlock audio on the first tap).
@@ -33,7 +33,7 @@ export class Voice {
   prefetch(list) { for (const [who, text] of list) { const u = VO[voKey(who, text)]; if (u && !this.cache.has(u)) { const a = new Audio(); a.preload = 'auto'; a.src = u; this.cache.set(u, a); } } }
   stop() { this.token++; try { this.audio.pause(); } catch (e) {} try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} if (this.pending) { const p = this.pending; this.pending = null; p(); } }
   // Plays a line and resolves when it has finished (or was stopped). Never rejects.
-  play(text, who = 'grandpa') {
+  play(text, who = 'narrator') {
     this.stop(); if (!text || !this.on) return Promise.resolve();
     const my = ++this.token, url = VO[voKey(who, text)];
     return new Promise(res => {
@@ -47,19 +47,20 @@ export class Voice {
       } else this.tts(text, who, end);
     });
   }
-  // Fallback: device speech with a fixed voice and steady settings per character.
+  // Fallback: device speech with one fixed voice per language ('hindi' reads Hindi text, 'narrator' English).
   tts(text, who, end) {
     const s = window.speechSynthesis; if (!s) { end(); return; }
     try {
-      const vs = s.getVoices(); if (!this.ttsVoices[who] && vs.length) {
-        const en = vs.filter(v => /^en/i.test(v.lang)), inn = en.filter(v => /IN/i.test(v.lang));
-        const pick = re => inn.find(v => re.test(v.name)) || en.find(v => re.test(v.name));
-        this.ttsVoices[who] = (who === 'grandpa' ? pick(/male|rishi|prabhat|ravi|hemant|daniel/i) : pick(/female|veena|neerja|heera|swara|samantha/i)) || inn[0] || en[0] || null;
+      const hi = who === 'hindi', vs = s.getVoices();
+      if (!this.ttsVoices[who] && vs.length) {
+        const list = vs.filter(v => (hi ? /^hi/i : /^en/i).test(v.lang)), inn = list.filter(v => /IN/i.test(v.lang));
+        const fem = /female|veena|neerja|heera|swara|lekha|kalpana|samantha|google/i;
+        this.ttsVoices[who] = inn.find(v => fem.test(v.name)) || list.find(v => fem.test(v.name)) || inn[0] || list[0] || null;
       }
-      const say = (who === 'grandpa' ? { rate: 0.9, pitch: 0.85 } : who === 'pema' ? { rate: 1.0, pitch: 1.3 } : { rate: 0.95, pitch: 1.0 });
+      const clean = text.replace(/\s*\([+–]\)/g, '').replace(/–/g, hi ? ' ऋण ' : ' minus ').replace(/\+/g, hi ? ' धन ' : ' plus ');
       // Short sentences avoid the long-utterance cut-off some browsers have.
-      const parts = text.replace(/–/g, ' minus ').replace(/\+/g, ' plus ').match(/[^.!?]+[.!?]*/g) || [text];
-      let i = 0; const next = () => { if (i >= parts.length) { end(); return; } const u = new SpeechSynthesisUtterance(parts[i++].trim()); if (this.ttsVoices[who]) u.voice = this.ttsVoices[who]; u.rate = say.rate; u.pitch = say.pitch; u.onend = next; u.onerror = next; s.speak(u); };
+      const parts = clean.split(/([.!?।]\s+)/).reduce((a, x, i) => (i % 2 ? (a[a.length - 1] += x) : a.push(x), a), []).filter(x => x.trim()); // keeps "1.5" whole
+      let i = 0; const next = () => { if (i >= parts.length) { end(); return; } const u = new SpeechSynthesisUtterance(parts[i++].trim()); u.lang = hi ? 'hi-IN' : 'en-IN'; if (this.ttsVoices[who]) u.voice = this.ttsVoices[who]; u.rate = 0.95; u.onend = next; u.onerror = next; s.speak(u); };
       s.cancel(); next();
     } catch (e) { end(); }
   }

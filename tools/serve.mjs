@@ -11,4 +11,4 @@ http.createServer((req, res) => {
   if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('Not found'); }
   res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
   fs.createReadStream(f).pipe(res);
-}).listen(port, () => console.log(`Light Up the Village → http://localhost:${port}`));
+}).listen(port, () => console.log(`Electric Circuits Lab → http://localhost:${port}`));

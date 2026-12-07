@@ -1,59 +1,11 @@
 [
  [
   "narrator",
-  "A landslide has cut the power line. Every window in the valley is dark."
+  "That’s right!"
  ],
  [
-  "pema",
-  "Grandpa, the whole valley is dark! And tomorrow is our school’s Losar show."
- ],
- [
-  "grandpa",
-  "When I was a boy, there was no power line here at all. We made our own light."
- ],
- [
-  "pema",
-  "With the things in this old tin box?"
- ],
- [
-  "grandpa",
-  "Cells, bulbs and wires. House by house, we can light this valley again."
- ],
- [
-  "grandpa",
-  "Well guessed!"
- ],
- [
-  "grandpa",
-  "Good guess. Lots of people think that!"
- ],
- [
-  "grandpa",
-  "Tap the part in the tray first."
- ],
- [
-  "grandpa",
-  "Now tap the glowing plus on the board."
- ],
- [
-  "grandpa",
-  "Tap the switch."
- ],
- [
-  "grandpa",
-  "Tap Turn to flip the cell around."
- ],
- [
-  "grandpa",
-  "Tap the little arrow to take the wire out."
- ],
- [
-  "grandpa",
-  "Pick something from the tray to test it."
- ],
- [
-  "grandpa",
-  "Tap the button to carry on."
+  "narrator",
+  "Let’s see what really happened."
  ],
  [
   "narrator",
@@ -69,322 +21,902 @@
  ],
  [
   "narrator",
-  "You guessed right!"
+  "You predicted right!"
  ],
  [
   "narrator",
   "Surprise!"
  ],
  [
-  "pema",
-  "Look! The house is lit."
+  "narrator",
+  "Tap the part in the tray."
  ],
  [
   "narrator",
-  "The whole valley is glowing again."
+  "Now tap the glowing plus on the board."
  ],
  [
-  "pema",
-  "We did it, Grandpa! The school show can go on!"
+  "narrator",
+  "Tap the button on the switch."
  ],
  [
-  "grandpa",
-  "Happy Losar, Lachung."
+  "narrator",
+  "Tap Turn to flip the cell around."
  ],
  [
-  "pema",
+  "narrator",
+  "Tap the arrow to take the wire out."
+ ],
+ [
+  "narrator",
+  "Pick something from the tray to test it."
+ ],
+ [
+  "narrator",
+  "Tap the button to carry on."
+ ],
+ [
+  "narrator",
+  "Activity complete. Here is what we learned."
+ ],
+ [
+  "narrator",
+  "Why do you think so?"
+ ],
+ [
+  "narrator",
+  "Your reason was right too."
+ ],
+ [
+  "narrator",
+  "Here is the best reason."
+ ],
+ [
+  "narrator",
+  "Safety first: this lab uses small 1.5 volt cells. Never experiment with plug points or the electricity supply at home. It is very dangerous."
+ ],
+ [
+  "narrator",
+  "Which things are conductors, and which are insulators?"
+ ],
+ [
+  "narrator",
+  "Tap a thing, then tap its group."
+ ],
+ [
+  "narrator",
+  "Not quite. Look at your results: did the bulb glow with it?"
+ ],
+ [
+  "narrator",
+  "Well sorted!"
+ ],
+ [
+  "narrator",
+  "You have finished all four activities. Well done!"
+ ],
+ [
+  "narrator",
   "Across the gap: the iron key. Will the bulb glow?"
  ],
  [
-  "pema",
+  "narrator",
   "Across the gap: the coin. Will the bulb glow?"
  ],
  [
-  "pema",
-  "Across the gap: the momo foil. Will the bulb glow?"
+  "narrator",
+  "Across the gap: the aluminium foil. Will the bulb glow?"
  ],
  [
-  "pema",
+  "narrator",
   "Across the gap: the pencil lead. Will the bulb glow?"
  ],
  [
-  "pema",
+  "narrator",
   "Across the gap: the dry bamboo. Will the bulb glow?"
  ],
  [
-  "pema",
+  "narrator",
   "Across the gap: the rubber band. Will the bulb glow?"
  ],
  [
-  "pema",
+  "narrator",
   "Across the gap: the plastic comb. Will the bulb glow?"
  ],
  [
-  "grandpa",
-  "My old torch, taken apart: a cell, a bulb, and wires to join them."
+  "narrator",
+  "When you switch on a torch, its bulb glows. What has to be joined inside it to make that happen?"
  ],
  [
-  "pema",
-  "The cell has a + end and a – end. How do we make the bulb glow?"
+  "narrator",
+  "Find out how to join a cell, a bulb and wires so that the bulb glows."
  ],
  [
-  "grandpa",
-  "Let’s find out. Light this one, and our house is lit."
+  "narrator",
+  "If one wire joins the cell to the bulb, will the bulb glow?"
  ],
  [
-  "pema",
-  "If just one wire joins the cell to the bulb, will the bulb glow?"
+  "narrator",
+  "Current needs a path from the cell, through the bulb, and back to the cell"
  ],
  [
-  "grandpa",
-  "Place one wire: tap it, then tap a + spot on the board"
+  "narrator",
+  "Place one wire on the board."
  ],
  [
-  "grandpa",
-  "It stays dark. Current needs a path that goes from the cell, through the bulb, and all the way back to the cell."
+  "narrator",
+  "It stays dark. Current needs a complete path: from the cell, through the bulb, and back to the cell."
  ],
  [
-  "pema",
-  "Now add a second wire from the bulb back to the – end. Will it glow?"
+  "narrator",
+  "Now add a second wire from the bulb back to the – end of the cell. Will the bulb glow?"
  ],
  [
-  "grandpa",
-  "Place the second wire"
+  "narrator",
+  "Now there is a complete path for the current"
  ],
  [
-  "grandpa",
-  "It glows! Now there is a complete path: from the + end, through the bulb, back to the – end. The little dots show the current moving around it."
+  "narrator",
+  "Place the second wire."
  ],
  [
-  "grandpa",
-  "Now try my spare bulb. It looks just the same…"
+  "narrator",
+  "It glows! Now there is a complete path: from the + end, through the bulb, back to the – end. The moving dots show the current flowing around it."
  ],
  [
-  "pema",
-  "Same wires, same cell, but Grandpa’s spare bulb. Will it glow?"
+  "narrator",
+  "Look at the dots before the bulb and after it. Is there less current after the bulb?"
  ],
  [
-  "grandpa",
-  "Watch the spare bulb"
+  "narrator",
+  "Right. The dots move at the same speed everywhere in the loop. The bulb uses energy, not current."
  ],
  [
-  "grandpa",
-  "Dark! Look inside: the thin wire in the middle, the filament, is broken. The path through the bulb has a gap, so no current flows."
+  "narrator",
+  "Look again: the dots move at the same speed on both sides of the bulb. The current is not used up."
  ],
  [
-  "grandpa",
-  "Put the good bulb back"
+  "narrator",
+  "Now change only the bulb. This bulb looks the same, but its filament, the thin wire inside, may be broken."
  ],
  [
-  "grandpa",
-  "Current flows only around a complete loop: from the + end of the cell, through the bulb, back to the – end."
+  "narrator",
+  "If the filament inside the bulb is broken, will the bulb glow?"
  ],
  [
-  "grandpa",
-  "This complete loop is called a closed circuit. A gap anywhere makes it an open circuit, and the bulb stays dark."
+  "narrator",
+  "A broken filament makes a gap in the path"
  ],
  [
-  "grandpa",
-  "A fused bulb has a broken filament. That is a gap too."
+  "narrator",
+  "Watch the new bulb."
  ],
  [
-  "pema",
+  "narrator",
+  "It stays dark. Look inside: the filament is broken. That makes a gap in the path, so no current flows."
+ ],
+ [
+  "narrator",
+  "Put the good bulb back."
+ ],
+ [
+  "narrator",
+  "A cell has two ends called terminals: the positive terminal (+) and the negative terminal (–)."
+ ],
+ [
+  "narrator",
+  "Current flows only around a complete path, from the positive terminal, through the bulb, to the negative terminal. This is a closed electric circuit."
+ ],
+ [
+  "narrator",
+  "A gap anywhere makes an open circuit, and the bulb does not glow. A fused bulb has a broken filament, which is a gap too."
+ ],
+ [
+  "narrator",
+  "The current is the same all the way round the circuit. The bulb uses energy, not current."
+ ],
+ [
+  "narrator",
+  "We changed only one thing, the bulb, and kept everything else the same. That is a fair test."
+ ],
+ [
+  "narrator",
   "Your torch has a new cell, but it won’t light. What should you check first?"
  ],
  [
-  "grandpa",
+  "narrator",
   "Yes. A gap anywhere (a loose wire, a broken filament, an open switch) stops the current."
  ],
  [
-  "grandpa",
-  "A bigger cell can’t push current across a gap. Look for a break in the loop."
+  "narrator",
+  "A bigger cell can’t push current across a gap. Look for a break in the path."
  ],
  [
-  "grandpa",
-  "Shiny or not, a broken filament leaves a gap. Look for a break in the loop."
+  "narrator",
+  "Shiny or not, a broken filament leaves a gap. Look for a break in the path."
  ],
  [
-  "pema",
-  "Mrs Lhamu’s gate lamp has to go on and off without pulling out wires!"
+  "narrator",
+  "Every lamp and fan at home has a switch. What does a switch really do inside the circuit?"
  ],
  [
-  "grandpa",
-  "That is what a switch is for. Here, an old one from my box."
+  "narrator",
+  "Find out how a switch turns a bulb on and off without pulling out any wires."
  ],
  [
-  "grandpa",
-  "Fit the switch into the gap"
+  "narrator",
+  "Fit the switch into the gap in the circuit."
  ],
  [
-  "pema",
+  "narrator",
   "The switch is in, but its lever is up. Will the bulb glow?"
  ],
  [
-  "grandpa",
+  "narrator",
+  "With the lever up, there is a gap in the path"
+ ],
+ [
+  "narrator",
   "Still dark. With the lever up there is a gap inside the switch, so the path is broken."
  ],
  [
-  "grandpa",
-  "Tap the switch to press the lever down"
+  "narrator",
+  "Turn the switch ON."
  ],
  [
-  "pema",
+  "narrator",
   "The lamp is ON. Is the path through the switch complete or broken?"
  ],
  [
-  "grandpa",
+  "narrator",
   "Right. ON means the lever closes the gap, so current can flow all the way round."
  ],
  [
-  "grandpa",
+  "narrator",
   "Not this time. When it is ON, the lever closes the gap, so the path is complete."
  ],
  [
-  "grandpa",
-  "Turn it OFF, then ON again"
+  "narrator",
+  "Turn it OFF, then ON again."
  ],
  [
-  "grandpa",
-  "Good. Always switch OFF before you touch a bulb holder."
+  "narrator",
+  "Now the switch moves to the other side of the circuit, between the cell and the bulb."
  ],
  [
-  "grandpa",
-  "A switch makes a gap or closes it."
+  "narrator",
+  "In its new place, will the switch still turn the bulb on and off?"
  ],
  [
-  "grandpa",
+  "narrator",
+  "There is only one path, so a gap anywhere stops the current"
+ ],
+ [
+  "narrator",
+  "Turn the switch ON, then OFF."
+ ],
+ [
+  "narrator",
+  "It works just the same. There is only one path for the current, so a gap anywhere in it stops the current."
+ ],
+ [
+  "narrator",
+  "Safety tip: always switch OFF before you touch a bulb holder."
+ ],
+ [
+  "narrator",
+  "A switch is a simple device that either breaks the circuit or completes it."
+ ],
+ [
+  "narrator",
   "Switch ON: the circuit is closed, so current flows and the bulb glows. Switch OFF: the circuit is open."
  ],
  [
-  "grandpa",
-  "Every lamp, fan and torch at home has a switch doing exactly this."
+  "narrator",
+  "In a circuit with one path, the switch works wherever it is placed."
  ],
  [
-  "pema",
-  "Grandpa says: switch OFF before changing a bulb. Why?"
+  "narrator",
+  "Why should you switch OFF before changing a bulb?"
  ],
  [
-  "grandpa",
+  "narrator",
   "Yes. With the circuit open, no current flows through the holder, so it is safer."
  ],
  [
-  "grandpa",
+  "narrator",
   "Cooling is nice, but the real reason is that OFF opens the circuit."
  ],
  [
-  "grandpa",
+  "narrator",
   "A switch can’t store electricity. It only opens or closes the path."
  ],
  [
-  "pema",
-  "The line to the school is broken, and your box has no more wire!"
+  "narrator",
+  "Why are electric wires made of copper inside, but covered with plastic outside?"
  ],
  [
-  "grandpa",
-  "Then we test what we have. If the bulb glows, current can pass through it."
+  "narrator",
+  "Test seven everyday things. Find out which ones let current pass and make the bulb glow."
  ],
  [
-  "grandpa",
-  "Test all seven things across the gap"
+  "narrator",
+  "Test all seven things across the gap."
  ],
  [
-  "pema",
-  "The metal things all worked. And the pencil lead too, a little!"
+  "narrator",
+  "Look at your results. All the metal things made the bulb glow. The pencil lead did too, a little."
  ],
  [
-  "grandpa",
-  "Mend the line: leave something in the gap that lets current pass"
+  "narrator",
+  "Pencil lead is not a metal. Did it let current pass?"
  ],
  [
-  "grandpa",
-  "Things that let current pass are conductors: metals like iron, copper and aluminium, and the graphite in a pencil."
+  "narrator",
+  "Right. Pencil lead is made of graphite. It is not a metal, but it still lets current pass."
  ],
  [
-  "grandpa",
-  "Things that stop current are insulators: rubber, plastic, dry wood and bamboo."
+  "narrator",
+  "Look at your results: the bulb glowed dimly with the pencil lead. Graphite is not a metal, but it still lets current pass."
  ],
  [
-  "grandpa",
-  "Wires are copper inside (to carry current) and plastic outside (to keep us safe). Our body and tap water also conduct, so never test the wall socket."
+  "narrator",
+  "Now close the gap with something that lets current pass."
  ],
  [
-  "pema",
+  "narrator",
+  "Materials that let current pass through them are conductors: metals like iron, copper and aluminium, and also graphite (pencil lead)."
+ ],
+ [
+  "narrator",
+  "Materials that do not let current pass are insulators: rubber, plastic, dry wood and bamboo."
+ ],
+ [
+  "narrator",
+  "We tested every object in the same circuit and changed only the object. That made it a fair test."
+ ],
+ [
+  "narrator",
+  "Our body and tap water also conduct electricity. Never experiment with plug points at home."
+ ],
+ [
+  "narrator",
   "Why are electric wires covered with plastic?"
  ],
  [
-  "grandpa",
+  "narrator",
   "Yes. The copper inside carries the current; the plastic insulator keeps it from flowing into us."
  ],
  [
-  "grandpa",
+  "narrator",
   "Plastic doesn’t carry current at all. It is there to stop it reaching us."
  ],
  [
-  "grandpa",
+  "narrator",
   "Plastic is an insulator. The copper inside does the conducting."
  ],
  [
-  "pema",
-  "The night market needs more light. One cell makes the bulb too dim!"
+  "narrator",
+  "Why does a torch hold two cells, and why does it show which way they must go?"
  ],
  [
-  "grandpa",
-  "Then we add a second cell. But watch which way it faces."
+  "narrator",
+  "Find out how to make the bulb brighter by adding a second cell."
  ],
  [
-  "grandpa",
-  "First, light it with one cell. Fill the empty space with a wire."
+  "narrator",
+  "First, light the bulb with one cell: fill the empty space with a wire."
  ],
  [
-  "grandpa",
-  "Fill the empty space with a wire"
+  "narrator",
+  "What happens if a second cell, joined the right way, takes the wire’s place?"
  ],
  [
-  "pema",
-  "What happens if a second cell takes the wire’s place?"
+  "narrator",
+  "Two cells give a bigger push to the current"
  ],
  [
-  "grandpa",
-  "Take out the wire (tap it), then put the cell in"
+  "narrator",
+  "Take out the wire, then put the second cell in."
  ],
  [
-  "grandpa",
-  "Dark! Look at the middle: two – ends are touching. The cells push against each other, so no current flows."
+  "narrator",
+  "It stays dark! This cell went in the wrong way round. Look at the middle: two – ends are touching, so the cells push against each other and no current flows."
  ],
  [
-  "grandpa",
-  "Tap the new cell to turn it around"
+  "narrator",
+  "Turn the new cell around."
  ],
  [
-  "grandpa",
-  "Much brighter! Now + joins –, so both cells push the same way. More push, more current, more light."
+  "narrator",
+  "Much brighter! Now + joins –, so both cells push the same way. More push gives more current, and more light."
  ],
  [
-  "grandpa",
-  "Two or more cells joined + to – make a battery."
+  "narrator",
+  "Two or more cells joined together make a battery. The positive terminal of one cell joins the negative terminal of the next."
  ],
  [
-  "grandpa",
-  "They push current the same way, so more current flows and the bulb glows brighter."
+  "narrator",
+  "Joined this way, the cells push current the same way, so more current flows and the bulb glows brighter."
  ],
  [
-  "grandpa",
-  "Joined + to +, they push against each other and the bulb stays dark. That is why torches show which way the cells go."
+  "narrator",
+  "If one cell is turned around, the cells push against each other and the bulb stays dark. That is why torches show which way the cells go."
  ],
  [
-  "pema",
-  "A torch takes two cells. Pema puts one in upside down. What happens?"
+  "narrator",
+  "A torch takes two cells. One is put in upside down. What happens?"
  ],
  [
-  "grandpa",
+  "narrator",
   "Yes. One cell pushes against the other, so (almost) no current flows."
  ],
  [
-  "grandpa",
+  "narrator",
   "Only when they are joined + to – do they add up."
  ],
  [
-  "grandpa",
+  "narrator",
   "It does change: the cells now push against each other."
+ ],
+ [
+  "hindi",
+  "बिल्कुल सही!"
+ ],
+ [
+  "hindi",
+  "आइए देखें कि असल में क्या हुआ।"
+ ],
+ [
+  "hindi",
+  "बल्ब जल उठा!"
+ ],
+ [
+  "hindi",
+  "बल्ब जलता है, पर बहुत मंद।"
+ ],
+ [
+  "hindi",
+  "बल्ब नहीं जलता।"
+ ],
+ [
+  "hindi",
+  "आपका अनुमान सही था!"
+ ],
+ [
+  "hindi",
+  "अरे, यह तो अलग निकला!"
+ ],
+ [
+  "hindi",
+  "ट्रे में रखे पुर्ज़े पर टैप करें।"
+ ],
+ [
+  "hindi",
+  "अब बोर्ड पर चमकते हुए प्लस पर टैप करें।"
+ ],
+ [
+  "hindi",
+  "स्विच के बटन पर टैप करें।"
+ ],
+ [
+  "hindi",
+  "सेल को उलटने के लिए \"घुमाएँ\" पर टैप करें।"
+ ],
+ [
+  "hindi",
+  "तार निकालने के लिए तीर पर टैप करें।"
+ ],
+ [
+  "hindi",
+  "जाँचने के लिए ट्रे से कोई चीज़ चुनें।"
+ ],
+ [
+  "hindi",
+  "आगे बढ़ने के लिए बटन पर टैप करें।"
+ ],
+ [
+  "hindi",
+  "क्रियाकलाप पूरा हुआ। आइए देखें, हमने क्या सीखा।"
+ ],
+ [
+  "hindi",
+  "आप ऐसा क्यों सोचते हैं?"
+ ],
+ [
+  "hindi",
+  "आपका कारण भी सही था।"
+ ],
+ [
+  "hindi",
+  "सबसे सही कारण यह है।"
+ ],
+ [
+  "hindi",
+  "सुरक्षा पहले: इस प्रयोगशाला में 1.5 वोल्ट के छोटे सेल हैं। घर के प्लग पॉइंट या बिजली की सप्लाई से कभी प्रयोग न करें। यह बहुत ख़तरनाक है।"
+ ],
+ [
+  "hindi",
+  "कौन-सी चीज़ें चालक हैं, और कौन-सी विद्युतरोधक?"
+ ],
+ [
+  "hindi",
+  "पहले किसी चीज़ पर टैप करें, फिर उसके समूह पर।"
+ ],
+ [
+  "hindi",
+  "पूरी तरह सही नहीं। अपने परिणाम देखें: क्या इससे बल्ब जला था?"
+ ],
+ [
+  "hindi",
+  "बहुत बढ़िया छाँटा!"
+ ],
+ [
+  "hindi",
+  "आपने चारों क्रियाकलाप पूरे कर लिए। शाबाश!"
+ ],
+ [
+  "hindi",
+  "खाली जगह में लोहे की चाबी। क्या बल्ब जलेगा?"
+ ],
+ [
+  "hindi",
+  "खाली जगह में सिक्का। क्या बल्ब जलेगा?"
+ ],
+ [
+  "hindi",
+  "खाली जगह में एल्यूमिनियम पन्नी। क्या बल्ब जलेगा?"
+ ],
+ [
+  "hindi",
+  "खाली जगह में पेंसिल की लीड। क्या बल्ब जलेगा?"
+ ],
+ [
+  "hindi",
+  "खाली जगह में सूखा बाँस। क्या बल्ब जलेगा?"
+ ],
+ [
+  "hindi",
+  "खाली जगह में रबर बैंड। क्या बल्ब जलेगा?"
+ ],
+ [
+  "hindi",
+  "खाली जगह में प्लास्टिक की कंघी। क्या बल्ब जलेगा?"
+ ],
+ [
+  "hindi",
+  "टॉर्च का स्विच दबाते ही उसका बल्ब जल उठता है। इसके लिए अंदर क्या-क्या जुड़ा होना चाहिए?"
+ ],
+ [
+  "hindi",
+  "पता लगाइए कि सेल, बल्ब और तारों को कैसे जोड़ें ताकि बल्ब जले।"
+ ],
+ [
+  "hindi",
+  "अगर केवल एक तार सेल को बल्ब से जोड़े, तो क्या बल्ब जलेगा?"
+ ],
+ [
+  "hindi",
+  "धारा को सेल से, बल्ब से होकर, वापस सेल तक का रास्ता चाहिए"
+ ],
+ [
+  "hindi",
+  "बोर्ड पर एक तार लगाइए।"
+ ],
+ [
+  "hindi",
+  "बल्ब नहीं जला। धारा को पूरा रास्ता चाहिए: सेल से, बल्ब से होकर, वापस सेल तक।"
+ ],
+ [
+  "hindi",
+  "अब बल्ब से सेल के – सिरे तक दूसरा तार लगाइए। क्या बल्ब जलेगा?"
+ ],
+ [
+  "hindi",
+  "अब धारा के लिए पूरा रास्ता है"
+ ],
+ [
+  "hindi",
+  "दूसरा तार लगाइए।"
+ ],
+ [
+  "hindi",
+  "बल्ब जल उठा! अब पूरा रास्ता है: + सिरे से, बल्ब से होकर, वापस – सिरे तक। चलते हुए बिंदु दिखाते हैं कि धारा चारों ओर बह रही है।"
+ ],
+ [
+  "hindi",
+  "बल्ब से पहले और बल्ब के बाद के बिंदुओं को देखिए। क्या बल्ब के बाद धारा कम हो जाती है?"
+ ],
+ [
+  "hindi",
+  "सही। बिंदु पूरे रास्ते एक ही गति से चलते हैं। बल्ब ऊर्जा ख़र्च करता है, धारा नहीं।"
+ ],
+ [
+  "hindi",
+  "फिर से देखिए: बल्ब के दोनों ओर बिंदु एक ही गति से चलते हैं। धारा ख़र्च नहीं होती।"
+ ],
+ [
+  "hindi",
+  "अब केवल बल्ब बदलिए। यह बल्ब देखने में वैसा ही है, पर इसका तंतु, यानी अंदर का पतला तार, टूटा हो सकता है।"
+ ],
+ [
+  "hindi",
+  "अगर बल्ब के अंदर का तंतु टूटा हो, तो क्या बल्ब जलेगा?"
+ ],
+ [
+  "hindi",
+  "टूटा तंतु रास्ते में खाली जगह बना देता है"
+ ],
+ [
+  "hindi",
+  "नए बल्ब को देखिए।"
+ ],
+ [
+  "hindi",
+  "बल्ब नहीं जला। अंदर देखिए: तंतु टूटा है। इससे रास्ते में खाली जगह बन गई, इसलिए धारा नहीं बहती।"
+ ],
+ [
+  "hindi",
+  "अच्छा बल्ब वापस लगाइए।"
+ ],
+ [
+  "hindi",
+  "सेल के दो सिरे होते हैं जिन्हें टर्मिनल कहते हैं: धन टर्मिनल (+) और ऋण टर्मिनल (–)।"
+ ],
+ [
+  "hindi",
+  "धारा केवल पूरे रास्ते में बहती है: धन टर्मिनल से, बल्ब से होकर, ऋण टर्मिनल तक। इसे बंद विद्युत परिपथ कहते हैं।"
+ ],
+ [
+  "hindi",
+  "कहीं भी खाली जगह हो तो परिपथ खुला हो जाता है, और बल्ब नहीं जलता। फ़्यूज़ बल्ब का तंतु टूटा होता है, वह भी एक खाली जगह है।"
+ ],
+ [
+  "hindi",
+  "पूरे परिपथ में धारा एक जैसी रहती है। बल्ब ऊर्जा ख़र्च करता है, धारा नहीं।"
+ ],
+ [
+  "hindi",
+  "हमने केवल एक चीज़, बल्ब, बदली और बाक़ी सब वैसा ही रखा। इसे निष्पक्ष परीक्षण कहते हैं।"
+ ],
+ [
+  "hindi",
+  "आपकी टॉर्च में नया सेल है, फिर भी वह नहीं जलती। सबसे पहले क्या जाँचना चाहिए?"
+ ],
+ [
+  "hindi",
+  "हाँ। कहीं भी खाली जगह (ढीला तार, टूटा तंतु, खुला स्विच) धारा को रोक देती है।"
+ ],
+ [
+  "hindi",
+  "बड़ा सेल भी खाली जगह के पार धारा नहीं भेज सकता। रास्ते में टूट ढूँढिए।"
+ ],
+ [
+  "hindi",
+  "चमकदार हो या नहीं, टूटा तंतु खाली जगह छोड़ देता है। रास्ते में टूट ढूँढिए।"
+ ],
+ [
+  "hindi",
+  "घर के हर लैंप और पंखे का एक स्विच होता है। स्विच परिपथ के अंदर असल में क्या करता है?"
+ ],
+ [
+  "hindi",
+  "पता लगाइए कि बिना कोई तार निकाले स्विच बल्ब को कैसे जलाता और बुझाता है।"
+ ],
+ [
+  "hindi",
+  "परिपथ की खाली जगह में स्विच लगाइए।"
+ ],
+ [
+  "hindi",
+  "स्विच लग गया है, पर उसका लीवर ऊपर है। क्या बल्ब जलेगा?"
+ ],
+ [
+  "hindi",
+  "लीवर ऊपर होने से रास्ते में खाली जगह है"
+ ],
+ [
+  "hindi",
+  "बल्ब अब भी नहीं जला। लीवर ऊपर होने से स्विच के अंदर खाली जगह है, इसलिए रास्ता टूटा हुआ है।"
+ ],
+ [
+  "hindi",
+  "स्विच ऑन कीजिए।"
+ ],
+ [
+  "hindi",
+  "लैंप जल रहा है। स्विच से होकर जाने वाला रास्ता पूरा है या टूटा हुआ?"
+ ],
+ [
+  "hindi",
+  "सही। ऑन होने पर लीवर खाली जगह को बंद कर देता है, इसलिए धारा पूरे रास्ते बह सकती है।"
+ ],
+ [
+  "hindi",
+  "इस बार नहीं। ऑन होने पर लीवर खाली जगह को बंद कर देता है, इसलिए रास्ता पूरा होता है।"
+ ],
+ [
+  "hindi",
+  "इसे ऑफ़ कीजिए, फिर दोबारा ऑन कीजिए।"
+ ],
+ [
+  "hindi",
+  "अब स्विच परिपथ की दूसरी ओर, सेल और बल्ब के बीच, लगाया गया है।"
+ ],
+ [
+  "hindi",
+  "नई जगह पर भी क्या स्विच बल्ब को जला और बुझा पाएगा?"
+ ],
+ [
+  "hindi",
+  "रास्ता केवल एक है, इसलिए कहीं भी खाली जगह धारा को रोक देती है"
+ ],
+ [
+  "hindi",
+  "स्विच ऑन कीजिए, फिर ऑफ़ कीजिए।"
+ ],
+ [
+  "hindi",
+  "यह बिल्कुल वैसे ही काम करता है। धारा का रास्ता केवल एक है, इसलिए उसमें कहीं भी खाली जगह धारा को रोक देती है।"
+ ],
+ [
+  "hindi",
+  "सुरक्षा सुझाव: बल्ब होल्डर छूने से पहले हमेशा स्विच ऑफ़ करें।"
+ ],
+ [
+  "hindi",
+  "स्विच एक सरल युक्ति है जो परिपथ को या तो तोड़ देती है या पूरा कर देती है।"
+ ],
+ [
+  "hindi",
+  "स्विच ऑन: परिपथ बंद होता है, धारा बहती है और बल्ब जलता है। स्विच ऑफ़: परिपथ खुला होता है।"
+ ],
+ [
+  "hindi",
+  "एक ही रास्ते वाले परिपथ में स्विच कहीं भी लगाएँ, वह काम करता है।"
+ ],
+ [
+  "hindi",
+  "बल्ब बदलने से पहले स्विच ऑफ़ क्यों करना चाहिए?"
+ ],
+ [
+  "hindi",
+  "हाँ। परिपथ खुला होने पर होल्डर से धारा नहीं बहती, इसलिए यह ज़्यादा सुरक्षित है।"
+ ],
+ [
+  "hindi",
+  "ठंडा होना अच्छा है, पर असली कारण यह है कि ऑफ़ करने से परिपथ खुल जाता है।"
+ ],
+ [
+  "hindi",
+  "स्विच बिजली जमा नहीं कर सकता। वह केवल रास्ता खोलता या बंद करता है।"
+ ],
+ [
+  "hindi",
+  "बिजली के तार अंदर से ताँबे के क्यों होते हैं, पर बाहर से प्लास्टिक से क्यों ढके होते हैं?"
+ ],
+ [
+  "hindi",
+  "रोज़ की सात चीज़ों की जाँच कीजिए। पता लगाइए कि कौन-सी चीज़ें धारा जाने देती हैं और बल्ब जलाती हैं।"
+ ],
+ [
+  "hindi",
+  "खाली जगह में सातों चीज़ों की जाँच कीजिए।"
+ ],
+ [
+  "hindi",
+  "अपने परिणाम देखिए। धातु की सभी चीज़ों से बल्ब जला। पेंसिल की लीड से भी, थोड़ा-सा।"
+ ],
+ [
+  "hindi",
+  "पेंसिल की लीड धातु नहीं है। क्या उसने धारा जाने दी?"
+ ],
+ [
+  "hindi",
+  "सही। पेंसिल की लीड ग्रेफ़ाइट की बनी होती है। यह धातु नहीं है, फिर भी धारा जाने देती है।"
+ ],
+ [
+  "hindi",
+  "अपने परिणाम देखिए: पेंसिल की लीड से बल्ब मंद जला था। ग्रेफ़ाइट धातु नहीं है, फिर भी धारा जाने देता है।"
+ ],
+ [
+  "hindi",
+  "अब खाली जगह को किसी ऐसी चीज़ से भरिए जो धारा जाने दे।"
+ ],
+ [
+  "hindi",
+  "जो पदार्थ अपने में से धारा जाने देते हैं, वे चालक कहलाते हैं: लोहा, ताँबा और एल्यूमिनियम जैसी धातुएँ, और ग्रेफ़ाइट (पेंसिल की लीड) भी।"
+ ],
+ [
+  "hindi",
+  "जो पदार्थ धारा नहीं जाने देते, वे विद्युतरोधक कहलाते हैं: रबर, प्लास्टिक, सूखी लकड़ी और बाँस।"
+ ],
+ [
+  "hindi",
+  "हमने हर चीज़ को एक ही परिपथ में जाँचा और केवल चीज़ बदली। इसीलिए यह निष्पक्ष परीक्षण था।"
+ ],
+ [
+  "hindi",
+  "हमारा शरीर और नल का पानी भी विद्युत के चालक हैं। घर के प्लग पॉइंट से कभी प्रयोग न करें।"
+ ],
+ [
+  "hindi",
+  "बिजली के तारों पर प्लास्टिक क्यों चढ़ा होता है?"
+ ],
+ [
+  "hindi",
+  "हाँ। अंदर का ताँबा धारा ले जाता है; बाहर का प्लास्टिक विद्युतरोधक उसे हम तक आने से रोकता है।"
+ ],
+ [
+  "hindi",
+  "प्लास्टिक धारा बिल्कुल नहीं ले जाता। वह धारा को हम तक पहुँचने से रोकने के लिए है।"
+ ],
+ [
+  "hindi",
+  "प्लास्टिक विद्युतरोधक है। धारा तो अंदर का ताँबा ले जाता है।"
+ ],
+ [
+  "hindi",
+  "टॉर्च में दो सेल क्यों होते हैं, और उस पर यह क्यों दिखाया जाता है कि सेल किस ओर लगें?"
+ ],
+ [
+  "hindi",
+  "पता लगाइए कि दूसरा सेल जोड़कर बल्ब को ज़्यादा चमकीला कैसे बनाएँ।"
+ ],
+ [
+  "hindi",
+  "पहले एक सेल से बल्ब जलाइए: खाली जगह में एक तार लगाइए।"
+ ],
+ [
+  "hindi",
+  "अगर तार की जगह दूसरा सेल सही दिशा में जोड़ा जाए, तो क्या होगा?"
+ ],
+ [
+  "hindi",
+  "दो सेल धारा को ज़्यादा धक्का देते हैं"
+ ],
+ [
+  "hindi",
+  "तार निकालिए, फिर दूसरा सेल लगाइए।"
+ ],
+ [
+  "hindi",
+  "बल्ब नहीं जला! यह सेल उलटा लग गया। बीच में देखिए: दो – सिरे आपस में छू रहे हैं, इसलिए सेल एक-दूसरे के उलटे धक्का देते हैं और धारा नहीं बहती।"
+ ],
+ [
+  "hindi",
+  "नए सेल को घुमाइए।"
+ ],
+ [
+  "hindi",
+  "बहुत ज़्यादा चमक! अब + सिरा – सिरे से जुड़ा है, इसलिए दोनों सेल एक ही दिशा में धक्का देते हैं। ज़्यादा धक्का, ज़्यादा धारा, और ज़्यादा रोशनी।"
+ ],
+ [
+  "hindi",
+  "दो या ज़्यादा सेल जोड़ने पर बैटरी बनती है। एक सेल का धन टर्मिनल अगले सेल के ऋण टर्मिनल से जुड़ता है।"
+ ],
+ [
+  "hindi",
+  "इस तरह जुड़े सेल धारा को एक ही दिशा में धकेलते हैं, इसलिए ज़्यादा धारा बहती है और बल्ब ज़्यादा चमकता है।"
+ ],
+ [
+  "hindi",
+  "अगर एक सेल उलटा लगा हो, तो सेल एक-दूसरे के उलटे धक्का देते हैं और बल्ब नहीं जलता। इसीलिए टॉर्च पर सेल लगाने की दिशा दिखाई जाती है।"
+ ],
+ [
+  "hindi",
+  "एक टॉर्च में दो सेल लगते हैं। एक सेल उलटा लगा दिया गया। क्या होगा?"
+ ],
+ [
+  "hindi",
+  "हाँ। एक सेल दूसरे के उलटे धक्का देता है, इसलिए (लगभग) कोई धारा नहीं बहती।"
+ ],
+ [
+  "hindi",
+  "सेल तभी मिलकर काम करते हैं जब + को – से जोड़ा जाए।"
+ ],
+ [
+  "hindi",
+  "बदलाव होता है: अब सेल एक-दूसरे के उलटे धक्का देते हैं।"
  ]
 ]

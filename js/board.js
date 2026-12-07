@@ -1,4 +1,4 @@
-// The workbench: a 3D wooden circuit board on Grandpa's table, lit by dusk and by whatever bulbs you light.
+// The workbench: a 3D wooden circuit board on a lab bench, lit by the room and by whatever bulbs you light.
 // Owns the Three.js scene, the parts on the board, the circuit solve, the moving current dots and the
 // screen positions of everything the DOM layer needs (slot buttons, part handles).
 import * as THREE from './lib/three.min.js';
@@ -15,7 +15,7 @@ export const PART = {
   switch: { name: 'Switch', R: 0.01 },
   key: { name: 'Iron key', R: 0.05, conducts: true },
   coin: { name: 'Coin', R: 0.05, conducts: true },
-  foil: { name: 'Momo foil', R: 0.08, conducts: true },
+  foil: { name: 'Aluminium foil', R: 0.08, conducts: true },
   pencil: { name: 'Pencil lead', R: 9, conducts: true },
   bamboo: { name: 'Dry bamboo', conducts: false },
   rubber: { name: 'Rubber band', conducts: false },
@@ -41,7 +41,7 @@ export class Board {
     initMaterials();
     const s = this.scene = new THREE.Scene();
     const pm = new THREE.PMREMGenerator(r); s.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; s.environmentIntensity = 0.45;
-    this.cam = new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 100); this.home = { pos: new THREE.Vector3(0, 5.9, 10.8), look: new THREE.Vector3(0, -0.5, -0.7) };
+    this.cam = new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 100); this.home = { pos: new THREE.Vector3(0, 6.7, 12.4), look: new THREE.Vector3(0, 0.15, -0.7) }; // framed low, so the instruction panel has the top band
     this.look = this.home.look.clone(); this.cam.position.copy(this.home.pos); this.cam.lookAt(this.look);
     // Dusk light: a cool sky fill, a warm lamp key from the left (casts soft shadows).
     const hemi = this.hemi = new THREE.HemisphereLight(0x9fb2e6, 0x2a1c12, 0.62); s.add(hemi);
@@ -49,11 +49,9 @@ export class Board {
     key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -7, right: 7, top: 5, bottom: -5, near: 1, far: 30 }); key.shadow.bias = -0.0004; key.shadow.radius = 4; s.add(key);
     const rim = new THREE.DirectionalLight(0x7f9cff, 0.5); rim.position.set(4, 5, -8); s.add(rim);
     // Table and board.
-    const tableTex = woodTex('#5a3a22', '#2d1c10', 3); tableTex.wrapS = tableTex.wrapT = THREE.RepeatWrapping; tableTex.repeat.set(3, 2);
-    // Grandpa's table, pushed against the window: a thick top with a soft lighter rim along the back.
-    const tmat = new THREE.MeshStandardMaterial({ map: tableTex, roughness: 0.6, color: 0x9a7658 }), tside = new THREE.MeshStandardMaterial({ color: 0x3b2516, roughness: 0.7 });
+    // A plain lab bench (slate top) against the wall.
+    const tmat = new THREE.MeshStandardMaterial({ roughness: 0.75, color: 0x5d6878 }), tside = new THREE.MeshStandardMaterial({ color: 0x3a4250, roughness: 0.8 });
     const table = new THREE.Mesh(new THREE.BoxGeometry(34, 0.5, 9.6), [tside, tside, tmat, tside, tside, tside]); table.position.set(0, -0.61, 1.4); table.receiveShadow = true; s.add(table);
-    const sill = new THREE.Mesh(new THREE.BoxGeometry(34, 0.16, 0.35), new THREE.MeshStandardMaterial({ color: 0x6e4a2e, roughness: 0.55 })); sill.position.set(0, -0.3, -3.25); sill.receiveShadow = true; s.add(sill);
     const bw = 9.4, bd = 5.6;
     const top = woodTex('#d9ae73', '#b0844c', 7); const side = new THREE.MeshStandardMaterial({ color: 0x8c5e33, roughness: 0.7 });
     const board = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.34, bd), [side, side, new THREE.MeshStandardMaterial({ map: top, roughness: 0.62 }), side, side, side]);
@@ -80,7 +78,7 @@ export class Board {
 
   // ---------- building a chamber ----------
   // Build one of each part out of sight and compile its shaders while the title screen is idle,
-  // so the first house doesn't stall (on slow phones the first compile can take a few seconds).
+  // so the first activity doesn't stall (on slow phones the first compile can take a few seconds).
   warm() {
     if (this._warmed) return; this._warmed = true;
     const g = new THREE.Group();
@@ -132,7 +130,7 @@ export class Board {
     }
     this.wake(1.6); this.solve(); return it;
   }
-  // A quarter-turn of a post's nut, as if Grandpa tightened it.
+  // A quarter-turn of a post's nut, as if a hand tightened it.
   tighten(k) { const P = this.postSet && this.postSet.userData; if (!P || P.turn[k] == null) return; gsap.to(P.turn, { [k]: P.turn[k] - Math.PI / 2, duration: 0.3, ease: 'back.out(1.6)', onUpdate: () => P.set(k) }); this.wake(0.6); }
   place(slotId, type, opts = {}) { const s = this.slots.get(slotId); if (!s || s.item) return null; s.item = this.put(slotId, type, s, false, opts); if (s.tester) this.bite(true); return s.item; }
   // Crocodile clips: spring open, then close on the object (or snap shut when it's taken out).
