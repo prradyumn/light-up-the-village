@@ -3,9 +3,9 @@
 // screen positions of everything the DOM layer needs (slot buttons, part handles).
 import * as THREE from './lib/three.min.js';
 import { gsap } from './lib/gsap.min.js';
-import { RoomEnvironment } from './lib/three.min.js';
+import { buildLab } from './lab.js';
 import { solve } from './circuit.js';
-import { initMaterials, M, woodTex, posts, wire, bake, cell, bulb, knifeSwitch, croc, testObject, glowTex, canvasTex } from './parts.js';
+import { initMaterials, M, boardWood, roundedBoard, posts, wire, bake, cell, bulb, knifeSwitch, croc, testObject, glowTex, canvasTex } from './parts.js';
 
 // What each part is, electrically. R in ohms, V in volts (one cell = 1.5 V).
 export const PART = {
@@ -35,27 +35,18 @@ export class Board {
   constructor(host) {
     this.host = host;
     const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
-    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; // shadows redraw only while parts move (see wake) r.setClearColor(0x000000, 0);
+    r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NeutralToneMapping ?? 7; r.toneMappingExposure = 1.0; // Khronos Neutral: true whites and colours, and a hot filament rolls off softly
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; // shadows redraw only while parts move (see wake)
     r.domElement.className = 'gl'; host.prepend(r.domElement);
     initMaterials();
     const s = this.scene = new THREE.Scene();
-    const pm = new THREE.PMREMGenerator(r); s.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; s.environmentIntensity = 0.45;
     this.cam = new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 100); this.home = { pos: new THREE.Vector3(0, 6.7, 12.4), look: new THREE.Vector3(0, 0.15, -0.7) }; // framed low, so the instruction panel has the top band
     this.look = this.home.look.clone(); this.cam.position.copy(this.home.pos); this.cam.lookAt(this.look);
-    // Dusk light: a cool sky fill, a warm lamp key from the left (casts soft shadows).
-    const hemi = this.hemi = new THREE.HemisphereLight(0x9fb2e6, 0x2a1c12, 0.62); s.add(hemi);
-    const key = this.key = new THREE.DirectionalLight(0xffe0b8, 1.4); key.position.set(-5, 10, 6); key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -7, right: 7, top: 5, bottom: -5, near: 1, far: 30 }); key.shadow.bias = -0.0004; key.shadow.radius = 4; s.add(key);
-    const rim = new THREE.DirectionalLight(0x7f9cff, 0.5); rim.position.set(4, 5, -8); s.add(rim);
-    // Table and board.
-    // A plain lab bench (slate top) against the wall.
-    const tmat = new THREE.MeshStandardMaterial({ roughness: 0.75, color: 0x5d6878 }), tside = new THREE.MeshStandardMaterial({ color: 0x3a4250, roughness: 0.8 });
-    const table = new THREE.Mesh(new THREE.BoxGeometry(34, 0.5, 9.6), [tside, tside, tmat, tside, tside, tside]); table.position.set(0, -0.61, 1.4); table.receiveShadow = true; s.add(table);
-    const bw = 9.4, bd = 5.6;
-    const top = woodTex('#d9ae73', '#b0844c', 7); const side = new THREE.MeshStandardMaterial({ color: 0x8c5e33, roughness: 0.7 });
-    const board = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.34, bd), [side, side, new THREE.MeshStandardMaterial({ map: top, roughness: 0.62 }), side, side, side]);
-    board.position.y = -0.17; board.receiveShadow = true; board.castShadow = true; s.add(board);
+    // The room: window daylight + ceiling fill, an environment map for reflections, the bench and the tiled wall (lab.js).
+    const bw = 9.4, bd = 5.6, lab = buildLab(s, r, { w: bw, d: bd }); this.key = lab.key; this.hemi = lab.hemi;
+    // The circuit board: varnished plywood with softened edges; the grain is in colour and, faintly, in relief.
+    const wood = boardWood(bw, bd), board = new THREE.Mesh(roundedBoard(bw, bd, 0.34, 0.12), [wood.top, wood.edge]);
+    board.position.y = -0.34; board.receiveShadow = true; board.castShadow = true; s.add(board);
     this.layer = new THREE.Group(); s.add(this.layer);
     // Current dots: one Points cloud, positions rewritten each frame.
     this.maxDots = 600; this.dotPos = new Float32Array(this.maxDots * 3);
@@ -71,7 +62,7 @@ export class Board {
     this.lamps = []; this.lamp(0); this.lit = 0; this.awake = 2; this.shadowAwake = 2; this._v = new THREE.Vector3(); this._c = new THREE.Color();
   }
   // A point light for the i-th bulb. Lights are never removed, so the light count (and shaders) stay stable.
-  lamp(i) { while (this.lamps.length <= i) { const l = new THREE.PointLight(0xffb866, 0, 9, 1.6); this.scene.add(l); this.lamps.push(l); } return this.lamps[i]; }
+  lamp(i) { while (this.lamps.length <= i) { const l = new THREE.PointLight(0xffb866, 0, 12, 1.7); this.scene.add(l); this.lamps.push(l); } return this.lamps[i]; }
   // Keep rendering for `s` seconds (and redraw shadows, if parts move). Idle boards don't redraw at all.
   wake(s = 1, shadow = true) { this.awake = Math.max(this.awake, s); if (shadow) this.shadowAwake = Math.max(this.shadowAwake, s); }
   size(w, h, dpr) { this.w = w; this.h = h; this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w / h < 1.5 ? 32 * 1.5 / (w / h) * 0.9 : 32; this.cam.updateProjectionMatrix(); this.wake(0.5, false); }
@@ -176,15 +167,18 @@ export class Board {
       const b = it.b * fl * (1 + Math.sin(this.t * 31) * 0.01), k = Math.min(1, it.b); if (it.b > 0.01) active = true; lit = Math.max(lit, Math.min(1, it.b));
       col.setRGB(1, 0.3 + 0.55 * k, 0.05 + 0.55 * k * k); // colour temperature rises with power
       ud.filMat.emissive.copy(col); ud.filMat.emissiveIntensity = b * 9;
-      const gm = ud.glass.material; gm.emissive.copy(col).multiplyScalar(b * 0.6); gm.opacity = 0.22 + b * 0.35;
-      if (!it.halo) { it.halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffd08a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); it.halo.position.set(0, ud.lampTop || 1, 0); it.halo.renderOrder = 8; it.obj.add(it.halo); }
-      it.halo.material.color.copy(col); it.halo.material.opacity = Math.min(1, b * 0.95); it.halo.scale.setScalar(1.2 + b * 2.6);
-      const l = this.lamp(li++); it.obj.localToWorld(v.set(0, ud.lampTop || 1, 0)); l.position.copy(v); l.color.copy(col); l.intensity = b * 14;
+      const gm = ud.glass.material; gm.emissive.copy(col).multiplyScalar(b * 0.12); gm.opacity = 0.08 + b * 0.05; // clear glass stays clear; the filament is what burns
+      // Glow: a small hot core round the filament and a wide soft halo (the glare a real bulb makes in a camera).
+      if (!it.halo) { const sp = (c, o) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, toneMapped: false })); m.position.set(0, ud.lampTop || 1, 0); m.renderOrder = o; it.obj.add(m); return m; };
+        it.halo = sp(0xffd08a, 8); it.core = sp(0xfff2d8, 8); }
+      it.halo.material.color.copy(col).multiplyScalar(0.8); it.halo.material.opacity = Math.min(0.5, b * 0.42); it.halo.scale.setScalar(1.6 + b * 2.4);
+      it.core.material.color.setRGB(1, 0.75 + 0.25 * k, 0.45 + 0.5 * k * k); it.core.material.opacity = Math.min(0.8, b * 0.75); it.core.scale.setScalar(0.22 + b * 0.22);
+      const l = this.lamp(li++); it.obj.localToWorld(v.set(0, ud.lampTop || 1, 0)); l.position.copy(v); l.color.copy(col); l.intensity = b * 9;
     }
     for (let i = li; i < this.lamps.length; i++) this.lamps[i].intensity = 0;
     // The room answers the bulb: a little darker while it's dark, warmer as it lights.
     this.lit += (lit - this.lit) * Math.min(1, dt * 4); const L = this.lit;
-    this.hemi.intensity = 0.62 + 0.16 * L; this.key.intensity = 1.4 + 0.25 * L; this.key.color.setRGB(1, 0.878 - 0.05 * L, 0.72 - 0.1 * L);
+    this.hemi.intensity = 0.28 + 0.1 * L; this.key.intensity = 2.6 + 0.2 * L; this.key.color.setRGB(1, 0.953 - 0.04 * L, 0.894 - 0.08 * L);
     // Push arrows on the cells (only when 2+ cells): blue and gliding when they push the same way, red and shaking when they oppose.
     let cells = 0, Imax = 0; for (const it of this.items.values()) if (it.type === 'cell') { cells++; Imax = Math.max(Imax, Math.abs(this.current(it.id))); }
     const oppose = cells >= 2 && Imax < 0.004;

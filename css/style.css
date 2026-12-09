@@ -265,14 +265,14 @@ canvas.gl { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
   .panel:not([data-phase="aim"]) .p-kick { display: none; } .steps { margin-bottom: .5cqw; }
   .p-how { padding: .35em .6em; margin-top: .4em; }
   .p-text { font-size: 13.5px; } .p-how { font-size: 11.5px; } .p-pred { font-size: 11px; }
-  .results { top: 27cqw; width: 26cqw; } .meter { top: 27cqw; height: 20cqw; font-size: 10.5px; }
+  .results { top: 27cqw; width: 36cqw; grid-template-columns: 1fr 1fr; align-items: start; } .results li span { display: none; } .results li { padding: .1em; } /* icons only, side by side: never covers the tray */ .meter { top: 27cqw; height: 20cqw; font-size: 10.5px; }
   .results h4, .results li { font-size: 10.5px; }
   .tools { gap: .6cqw; } .tools .chip { padding: .4em .8em; }
   .card { width: 40cqw; padding: 1.4cqw; }
   .part { min-width: 0; width: 8.4cqw; } .part span { font-size: 10.5px; } .part em { font-size: 10px; }
   .home-head .row .chip { padding: .4em .8em; }
   .legend { top: 7.6cqw; } .safety { font-size: 11px; padding: .4em .8em; } .a-score { font-size: 10.5px; }
-  .terms .term { font-size: 11px; } .sort-card { width: 90cqw; padding: 1.6cqw 2cqw; } .sort-help { font-size: 11.5px; } .sort-chip { font-size: 11.5px; } .sort-box { min-height: 0; }
+  .terms .term { font-size: 11px; } .sort-card { width: 90cqw; padding: 1.6cqw 2cqw; } .sort-help { font-size: 11.5px; } .sort-chip { font-size: 11.5px; } .sort-box { min-height: 0; } .sort-box .in .sort-chip { font-size: 0; padding: .15em; gap: 0; } /* icons only once sorted, so the hint stays on screen */
   .card .pre { font-size: 11px; } .verdict.reason { font-size: 11.5px; }
   .un-card { width: 70cqw; padding: 1.6cqw 2cqw; } .un-card.two { width: 94cqw; gap: 1.6cqw; } .un-card.two .un-right { padding-left: 1.6cqw; }
   .un-card h2 { font-size: 17px; } .badge { min-width: 32px; font-size: 16px; } .un-head { margin-bottom: .8cqw; }

@@ -32,6 +32,7 @@ js/
   main.js           flow, instruction panel, script API G, tray, handles, cards, tutorial hand, nudges
   levels.js         the 4 activities: aim, board layout, Predict→Do→Observe→Explain script, quiz
   board.js          Three.js workbench: slots, current dots, bulb light, sparks, camera focus
+  lab.js            the room: lighting, reflections (procedural environment map), bench, tiled wall
   parts.js          procedural 3D parts (cell, bulb, switch, wires, clips, test objects)
   circuit.js        real circuit solver (modified nodal analysis)
   lines.js          fixed spoken lines (feedback, nudges, safety, sort)

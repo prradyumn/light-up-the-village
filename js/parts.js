@@ -20,7 +20,8 @@ export function initMaterials() {
   M.dark = new THREE.MeshStandardMaterial({ color: 0x1d1c20, metalness: 0.1, roughness: 0.55 });
   M.ceramic = new THREE.MeshStandardMaterial({ color: 0xf1ebe0, metalness: 0, roughness: 0.35 });
   M.red = new THREE.MeshStandardMaterial({ color: 0xc8352b, roughness: 0.45 });
-  M.glass = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.22, depthWrite: false, envMapIntensity: 2.2 });
+  M.glass = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: 0.03, transparent: true, opacity: 0.08, depthWrite: false, envMapIntensity: 2.4 });
+  M.alu = new THREE.MeshStandardMaterial({ color: 0xd7dbe0, metalness: 1, roughness: 0.32, roughnessMap: rough });
   M.filament = new THREE.MeshStandardMaterial({ color: 0x6b5a48, emissive: 0xffb347, emissiveIntensity: 0, metalness: 0.6, roughness: 0.4 });
   M.wood = new THREE.MeshStandardMaterial({ map: woodTex('#c99a62', '#a87a46', 1), roughness: 0.7 });
 }
@@ -35,6 +36,46 @@ export function woodTex(base, grain, seed = 1, w = 1024, h = 512) {
     g.globalAlpha = 1;
   });
 }
+// The circuit board: birch plywood, varnished. Top = long grain with slow colour bands and fine pores (colour + a
+// grey copy for relief); edges = the plywood's glued layers. Drawn once on canvases.
+export function boardWood(w, d) {
+  const W = 1024, H = 512; let s = 4242; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.fillStyle = '#dfbd8c'; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 9; i++) { const y = r() * H, gr = g.createLinearGradient(0, y - 60, 0, y + 60), k = r() < 0.5 ? '200,160,105' : '238,210,165';
+    gr.addColorStop(0, `rgba(${k},0)`); gr.addColorStop(0.5, `rgba(${k},.35)`); gr.addColorStop(1, `rgba(${k},0)`); g.fillStyle = gr; g.fillRect(0, y - 60, W, 120); }
+  for (let i = 0; i < 230; i++) { const y = r() * H, a = 0.04 + r() * 0.13, f = 0.004 + r() * 0.006, ph = r() * 6, amp = 2 + r() * 7;
+    g.strokeStyle = r() < 0.8 ? '#a8784a' : '#8a5e36'; g.globalAlpha = a; g.lineWidth = 0.6 + r() * 2.2; g.beginPath();
+    for (let x = 0; x <= W; x += 16) { const yy = y + Math.sin(x * f + ph) * amp + Math.sin(x * f * 3.1 + ph * 2) * amp * 0.25; x ? g.lineTo(x, yy) : g.moveTo(x, yy); } g.stroke(); }
+  g.globalAlpha = 0.25; g.fillStyle = '#7a5530'; for (let i = 0; i < 1800; i++) g.fillRect(r() * W, r() * H, 2 + r() * 5, 0.8);
+  g.globalAlpha = 1;
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+  const bump = canvasTex(W / 2, H / 2, (b, bw, bh) => { b.drawImage(c, 0, 0, bw, bh); }, false); // a darker grain line = a faint groove in the varnish
+  for (const t of [map, bump]) { t.anisotropy = 8; t.repeat.set(1 / w, 1 / d); t.offset.set(0.5, 0.5); } // extrude caps use world-space UVs
+  const top = new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 1.2, roughness: 0.42, metalness: 0 });
+  const ply = canvasTex(16, 128, (e, ew, eh) => { const L = ['#e6c99a', '#caa472', '#e2c391', '#c79e6a', '#e4c695', '#c9a16d', '#dcbb88']; const lh = eh / L.length;
+    L.forEach((col, i) => { e.fillStyle = col; e.fillRect(0, i * lh, ew, lh); e.fillStyle = 'rgba(90,60,30,.35)'; e.fillRect(0, i * lh, ew, 1.2); }); });
+  ply.wrapS = ply.wrapT = THREE.RepeatWrapping; ply.repeat.set(2, 1 / 0.34);
+  const edge = new THREE.MeshStandardMaterial({ map: ply, roughness: 0.6, metalness: 0 });
+  return { top, edge };
+}
+// A board with rounded corners and softened (bevelled) edges, bottom at y = 0 and top at y = h.
+export function roundedBoard(w, d, h, r, bev = 0.035) {
+  const sh = new THREE.Shape(), x = w / 2, z = d / 2;
+  sh.moveTo(-x + r, -z); sh.lineTo(x - r, -z); sh.quadraticCurveTo(x, -z, x, -z + r); sh.lineTo(x, z - r); sh.quadraticCurveTo(x, z, x - r, z); sh.lineTo(-x + r, z); sh.quadraticCurveTo(-x, z, -x, z - r); sh.lineTo(-x, -z + r); sh.quadraticCurveTo(-x, -z, -x + r, -z);
+  const gm = new THREE.ExtrudeGeometry(sh, { depth: h - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 3, curveSegments: 6 });
+  gm.rotateX(-Math.PI / 2); gm.translate(0, bev, 0); return gm;
+}
+// Clear glass: a thin bulb is almost invisible face-on and shows up at its edges, where it reflects the room
+// (Fresnel). Done by raising the alpha at grazing angles; costs one line in the shader.
+export function glassify(mat, edge = 0.75) {
+  mat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>',
+    `float fres = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 2.2); diffuseColor.a = mix(diffuseColor.a, ${edge.toFixed(2)}, fres);
+     outgoingLight += vec3(0.08) * fres;
+     #include <opaque_fragment>`); };
+  mat.customProgramCacheKey = () => 'glass' + edge; return mat;
+}
+
 // ---------- keeping it light ----------
 // Shared geometry: built once per key, reused by every copy of a part.
 const GEO = new Map();
@@ -170,12 +211,15 @@ export function bulb(L = 1.5, fused = false) {
   g.add(mesh(mergeGeometries(br), M.brass));
   const lamp = new THREE.Group(); lamp.scale.setScalar(S); lamp.position.y = 0.14 - 0.14 * S; g.add(lamp);
   const sock = mesh(new THREE.CylinderGeometry(0.24, 0.27, 0.22, 28), M.dark); sock.position.y = 0.25; lamp.add(sock);
-  const screw = mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.22, 28), M.steel); screw.position.y = 0.45; lamp.add(screw);
-  for (let i = 0; i < 3; i++) { const t = mesh(new THREE.TorusGeometry(0.172, 0.018, 6, 28), M.steel); t.rotation.x = Math.PI / 2; t.position.y = 0.38 + i * 0.07; lamp.add(t); }
-  const prof = []; for (let i = 0; i <= 24; i++) { const t = i / 24, y = 0.56 + t * 0.78; const r = t < 0.25 ? 0.17 + t * 0.4 : Math.sqrt(Math.max(0, 0.36 * 0.36 - Math.pow(y - 1.0, 2) * 0.95)); prof.push(new THREE.Vector2(Math.max(0.02, Math.max(r, t < 0.3 ? 0.17 : 0)), y)); }
-  const glass = new THREE.Mesh(new THREE.LatheGeometry(prof, 40), M.glass.clone()); glass.renderOrder = 5; glass.userData.keep = true; lamp.add(glass);
+  // Screw cap: one lathe with a rolled thread (3 turns) and a crimped lip where it meets the glass.
+  lamp.add(mesh(geo('cap', () => { const p = []; for (let i = 0; i <= 48; i++) { const t = i / 48; p.push(new THREE.Vector2(0.162 + 0.016 * Math.pow(Math.sin(t * Math.PI * 3), 2), 0.34 + t * 0.2)); }
+    p.push(new THREE.Vector2(0.172, 0.555), new THREE.Vector2(0.16, 0.57)); return new THREE.LatheGeometry(p, 32); }), M.alu));
+  // Glass profile: a straight neck flaring out, then an ellipse closed at the top (r = 0 at the tip, no hole).
+  const prof = []; for (let i = 0; i <= 6; i++) { const t = i / 6; prof.push(new THREE.Vector2(0.17 + t * 0.1, 0.56 + t * 0.195)); }
+  for (let i = 1; i <= 26; i++) { const f = -0.726 + (Math.PI / 2 + 0.726) * i / 26; prof.push(new THREE.Vector2(Math.max(0, 0.36 * Math.cos(f)), 1 + 0.369 * Math.sin(f))); }
+  const glass = new THREE.Mesh(new THREE.LatheGeometry(prof, 48), glassify(M.glass.clone())); glass.renderOrder = 5; glass.userData.keep = true; lamp.add(glass);
   // Glass stem + bead (shared, slightly more solid glass).
-  _stem = _stem || new THREE.MeshStandardMaterial({ color: 0xe8f4ff, roughness: 0.1, transparent: true, opacity: 0.45, depthWrite: false, envMapIntensity: 1.8 });
+  _stem = _stem || glassify(new THREE.MeshStandardMaterial({ color: 0xe8f4ff, roughness: 0.08, transparent: true, opacity: 0.22, depthWrite: false, envMapIntensity: 2 }), 0.8);
   const stem = new THREE.Mesh(lathe([[0.1, 0.56], [0.06, 0.6], [0.035, 0.66], [0.03, 0.8], [0, 0.8]], 16), _stem); stem.renderOrder = 4; lamp.add(stem);
   const bead = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 8), _stem); bead.position.y = 0.8; bead.renderOrder = 4; lamp.add(bead);
   const sup = M.steel;

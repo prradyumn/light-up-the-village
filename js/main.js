@@ -238,7 +238,7 @@ function returnToTray(slotId) {
 }
 function renderResults() {
   const box = $('#results'); const yes = [], no = [];
-  for (const [k, r] of tested) (r.glows ? yes : no).push(`<li><img alt="" src="${icon(k)}"><span>${pname(k)}</span>${r.right ? '' : `<i title="${t('Surprise!')}">!</i>`}</li>`);
+  for (const [k, r] of tested) (r.glows ? yes : no).push(`<li title="${pname(k)}"><img alt="${pname(k)}" src="${icon(k)}"><span>${pname(k)}</span>${r.right ? '' : `<i title="${t('Surprise!')}">!</i>`}</li>`);
   const empty = `<li class="empty">${t('Test something')}</li>`;
   box.innerHTML = `<div><h4>${t('Bulb glows')}</h4><ul>${yes.join('') || empty}</ul></div><div><h4>${t('Bulb stays dark')}</h4><ul>${no.join('') || empty}</ul></div>`;
 }
@@ -355,7 +355,7 @@ function sortResults(box) {
   const items = [...tested.keys()];
   box.innerHTML = `<div class="un-card sort-card"><p class="kicker">${t('Explain · Sort your results')}</p><h2>${t(SAY.sortQ)}</h2>
     <p class="sort-help">${t('Conductors let current pass, so the bulb glows. Insulators do not let current pass, so the bulb stays dark.')} <b>${t(SAY.sortHow)}</b></p>
-    <div class="sort-chips">${items.map(k => `<button class="sort-chip" data-k="${k}"><img alt="" src="${icon(k)}">${pname(k)}</button>`).join('')}</div>
+    <div class="sort-chips">${items.map(k => `<button class="sort-chip" data-k="${k}" title="${pname(k)}"><img alt="" src="${icon(k)}">${pname(k)}</button>`).join('')}</div>
     <div class="sort-boxes"><div class="sort-box" data-c="1" role="button" tabindex="0"><b>${t('Conductors')}</b><span>${t('let current pass')}</span><div class="in"></div></div><div class="sort-box" data-c="0" role="button" tabindex="0"><b>${t('Insulators')}</b><span>${t('do not let current pass')}</span><div class="in"></div></div></div>
     <p class="why" hidden></p></div>`;
   gsap.fromTo(box, { opacity: 0 }, { opacity: 1, duration: 0.4 });
