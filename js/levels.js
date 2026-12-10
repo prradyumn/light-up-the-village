@@ -24,7 +24,7 @@ const SWITCH_MOVED = {
 
 export const LEVELS = [
   {
-    id: 1, title: 'Make the bulb glow', learn: 'When does a bulb glow? Closed and open circuits.', grade: 'Class 6',
+    id: 1, title: 'Make the bulb glow', learn: 'Closed and open circuits', grade: 'Class 6',
     hook: 'When you switch on a torch, its bulb glows. What has to be joined inside it to make that happen?',
     aim: 'Find out how to join a cell, a bulb and wires so that the bulb glows.',
     safety: true,
@@ -74,7 +74,7 @@ export const LEVELS = [
     },
   },
   {
-    id: 2, title: 'Use a switch', learn: 'How a switch turns a bulb on and off.', grade: 'Class 6',
+    id: 2, title: 'Use a switch', learn: 'Turning a bulb on and off', grade: 'Class 6',
     hook: 'Every lamp and fan at home has a switch. What does a switch really do inside the circuit?',
     aim: 'Find out how a switch turns a bulb on and off without pulling out any wires.',
     skill: 'SC06B03_L01_S02', science: 'A switch opens and closes a circuit',
@@ -115,7 +115,7 @@ export const LEVELS = [
     },
   },
   {
-    id: 3, title: 'Conductors and insulators', learn: 'Which materials let current pass through them.', grade: 'Class 6',
+    id: 3, title: 'Conductors and insulators', learn: 'What lets current pass?', grade: 'Class 6',
     hook: 'Why are electric wires made of copper inside, but covered with plastic outside?',
     aim: 'Test seven everyday things. Find out which ones let current pass and make the bulb glow.',
     skill: 'SC06B03_L01_S02', science: 'Conductors and insulators',
@@ -152,7 +152,7 @@ export const LEVELS = [
     },
   },
   {
-    id: 4, title: 'Two cells together', learn: 'Joining two cells to make a battery.', grade: 'Class 6 · 7',
+    id: 4, title: 'Two cells together', learn: 'Two cells make a battery', grade: 'Class 6 · 7',
     hook: 'Why does a torch hold two cells, and why does it show which way they must go?',
     aim: 'Find out how to make the bulb brighter by adding a second cell.',
     skill: 'SC07B03_L04_S01', science: 'Cells joined together: a battery',

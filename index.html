@@ -19,16 +19,11 @@
     <section class="screen home" id="s-home" hidden>
       <header class="home-head">
         <div><p class="eyebrow" data-t>Science · Class 6–7 · Electricity and circuits</p><h1 data-t>Electric Circuits Lab</h1></div>
-        <div class="row"><button class="chip lang" id="btn-lang" aria-label="Language / भाषा">हिंदी</button><button class="chip btn-voice" aria-pressed="true" data-t>Voice</button><button class="chip btn-sfx" aria-pressed="true" data-t>Sounds</button><button class="chip btn-fs" data-t>Full screen</button></div>
+        <div class="row"><button class="chip lang" id="btn-lang" aria-label="Language / भाषा"><span data-l="en">EN</span><span data-l="hi">हिं</span></button><button class="round btn-voice" aria-label="Sound on or off" data-ta><svg viewBox="0 0 24 24" width="55%" height="55%" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button class="round btn-fs" aria-label="Full screen" data-ta><svg viewBox="0 0 24 24" width="55%" height="55%" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       </header>
-      <ol class="method" aria-label="How each activity works" data-ta>
-        <li><b>1</b><em data-t>Predict</em><span data-t>Guess what will happen, and why</span></li>
-        <li><b>2</b><em data-t>Do</em><span data-t>Build the circuit</span></li>
-        <li><b>3</b><em data-t>Observe</em><span data-t>Watch the bulb</span></li>
-        <li><b>4</b><em data-t>Explain</em><span data-t>Learn the science</span></li>
-      </ol>
+      <p class="method-line" id="method-line"></p>
       <div class="acts" id="acts"></div>
-      <p class="safety"><b>⚠</b> <span data-t>Safety: this lab uses small 1.5 V cells. Never experiment with plug points or the electricity supply at home.</span></p>
+      <p class="safety"><b aria-hidden="true">⚠</b> <span data-t>Safety: this lab uses small 1.5 V cells. Never experiment with plug points or the electricity supply at home.</span></p>
       <footer class="home-foot"><span id="home-count"></span><button class="btn primary" id="home-start">Start ›</button></footer>
     </section>
 
@@ -45,7 +40,7 @@
       <div class="handles" id="handles"></div>
       <div class="results" id="results" hidden></div>
       <div class="meter" id="meter" hidden><b data-t>Brightness</b><div class="bar"><div class="fill"></div><div class="marks"></div></div></div>
-      <div class="tools"><button class="chip" id="btn-current" aria-pressed="true"><i class="dot"></i> <span data-t>Show current</span></button><button class="round btn-voice" aria-label="Voice on or off" data-ta><svg viewBox="0 0 24 24" width="55%" height="55%" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button class="round btn-fs" aria-label="Full screen" data-ta><svg viewBox="0 0 24 24" width="55%" height="55%" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="round" id="btn-reset" aria-label="Start this activity again" data-ta>↺</button></div>
+      <div class="tools"><button class="chip" id="btn-current" aria-pressed="true"><i class="dot"></i> <span data-t>Show current</span></button><button class="round btn-voice" aria-label="Sound on or off" data-ta><svg viewBox="0 0 24 24" width="55%" height="55%" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button class="round btn-fs" aria-label="Full screen" data-ta><svg viewBox="0 0 24 24" width="55%" height="55%" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="round" id="btn-reset" aria-label="Start this activity again" data-ta>↺</button></div>
       <p class="legend" id="legend"><i class="dot"></i> <span data-t>Moving dots = electric current (from + to – outside the cell)</span></p>
       <div class="hand" id="hand" hidden aria-hidden="true"><i class="ring"></i><i class="f"></i></div>
       <div class="tip" id="tip" hidden></div>
@@ -58,7 +53,7 @@
       <div class="t-grid"><button data-go="home" data-t>All activities</button><button data-go="1" data-t>1 · Bulb glow</button><button data-go="2" data-t>2 · Switch</button><button data-go="3" data-t>3 · Conductors</button><button data-go="4" data-t>4 · Two cells</button><button data-go="reset" data-t>Reset progress</button></div>
       <div class="t-report" id="t-report"></div>
       <button class="btn primary t-close" data-t>Close</button></div></div>
-    <button class="qa-btn" id="qa-btn" aria-label="QA: jump to any activity" title="QA: jump to any activity (Q)">QA</button>
+    <button class="qa-btn" id="qa-btn" hidden aria-label="QA: jump to any activity" title="QA: jump to any activity (Q)">QA</button>
   </div></div>
   <script type="module" src="./js/main.js"></script>
 </body>

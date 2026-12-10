@@ -5,7 +5,7 @@ A browser science simulation about electric circuits for NCERT Classes 6–7. No
 ## Run / test
 - No build step. Serve the folder: `npm start` (zero-dependency `tools/serve.mjs`, http://localhost:8080), VS Code Live Server, or `python3 -m http.server 8080`. ES modules don't load from `file://`.
 - Playtest: with the server running, `npm run playtest -- 1` (activities 1–4). It must print `COMPLETED → next` with `errors: []`. Run all four after any change to the flow. The bot answers by trial; re-run a lone `STUCK` before chasing it. Hindi run: `GAME_URL='http://localhost:8080/?lang=hi' npm run playtest -- 1` (the bot reads the English goal from `#panel[data-goal]`).
-- Teacher shortcuts: press **Q** or **T**, tap the QA button, or hold the title 2 s to jump to any activity, see this device's scores, or reset progress. `window.__luv` exposes `startLevel(n)`, `openHome`, `board`, `progress`, `voice` for debugging.
+- Teacher shortcuts: press **Q** or **T**, hold the title 2 s, or open with `?teacher=1` to show the QA button (hidden for students) to jump to any activity, see this device's scores, or reset progress. `window.__luv` exposes `startLevel(n)`, `openHome`, `board`, `progress`, `voice` for debugging.
 
 ## Code map
 - `js/main.js` — flow (home list → activity → "What we learned" + quiz), the instruction panel (`step(phase, text, how)`), script API `G` (goal, predict, observe, ask, info, until, focus, relayout, showDots…), tray, board handles, cards, tutorial hand, idle nudges.
@@ -21,6 +21,7 @@ A browser science simulation about electric circuits for NCERT Classes 6–7. No
 - Pedagogy: Predict (+ reason) → Do → Observe → Explain, shown in the panel's stepper. Everyday words while doing; the science term (NCERT wording) appears only on the "What we learned" card. Never show "That's right" while the board shows otherwise (`observe(…, hold)`).
 - Every "Do" step has a plain instruction and a "How:" line. Idle nudges point at the exact thing to tap.
 - Physics stays real (`circuit.js`). Never fake a result.
+- Home stays quiet: picture, title, one short line, a Next / ✓ Done badge, one Start button. Scores live in the teacher panel only. One speaker button = voice + sound effects.
 - Everything interactive must look tappable: "+" slot ring, Turn pill, ON/OFF toggle, ↩ take-out, tray cards.
 - No story or characters (removed after review feedback). One narrator voice per language.
 - Every new English string needs a Hindi entry: `node tools/i18n-strings.mjs` must report `missing in Hindi: 0`. Wrap UI text in `t()`; `speak()` translates by itself.

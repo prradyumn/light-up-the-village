@@ -9,8 +9,8 @@ Teaching features (from a senior-teacher review):
 - Misconceptions are tackled directly: "is the current used up by the bulb?" (Activity 1), "does the switch only work in one place?" (Activity 2 moves it), "only metals conduct" (pencil lead is graphite, Activity 3).
 - Activity 3 ends with learners sorting their own results into conductors and insulators.
 - A key explains the moving dots (current, + to – outside the cell).
-- Scores per activity (predictions, reasons, check question first try) show on the home list and in the teacher panel (Q / T key, QA button, or hold the title 2 s).
-- English and Hindi (button on the home screen, or `?lang=hi`). The Hindi text is in `js/hi.js` and needs a review by a Hindi-medium science teacher.
+- Scores per activity (predictions, reasons, check question first try) show in the teacher panel only (Q / T key, hold the title 2 s, or open with `?teacher=1` for a QA button). The home screen stays quiet: a Next / ✓ Done badge per activity.
+- English and Hindi (EN | हिं switch on the home screen, or `?lang=hi`). The Hindi text is in `js/hi.js` and needs a review by a Hindi-medium science teacher.
 
 - **Skills:** SC06B03_L01_S02 (parts of a circuit and their uses) and SC07B03_L04_S01 (cells, battery, circuit symbols and diagrams). Activities 5–7 will add symbols, the heating effect and fuses (SC07B03_L01_S02), and the magnetic effect.
 - **Stack:** plain HTML, CSS and JavaScript ES modules. Three.js and GSAP are in `js/lib/`. No build step and no install needed to play.

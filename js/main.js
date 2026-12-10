@@ -377,21 +377,22 @@ function sortResults(box) {
 
 // ---------- home: the list of activities ----------
 const ACT_ICON = ['bulb', 'switch', 'coin', 'cell'];
-const scoreLine = st => st ? `${t('Predictions {0}/{1}', st.p, st.pn)}${st.rn ? ' · ' + t('Reasons {0}/{1}', st.r, st.rn) : ''}` : '';
+// Home stays quiet: picture, title, one line, and a "Next" or "✓ Done" badge. Scores are for the teacher panel only.
+const STEP_COL = ['predict', 'do', 'observe', 'explain'];
 function openHome(finished) {
   show('s-home'); applyStatic();
   const doneN = LEVELS.filter(l => progress.done[l.id]).length, all = doneN === LEVELS.length;
   const nxt = LEVELS.find(l => !progress.done[l.id]);
-  $('#acts').innerHTML = LEVELS.map(l => { const d = !!progress.done[l.id], isNext = nxt && nxt.id === l.id, st = progress.stats[l.id];
-    return `<button class="act${d ? ' done' : ''}${isNext ? ' next' : ''}" data-id="${l.id}" aria-label="${t('Activity {0}', l.id)}: ${t(l.title)}">
-      <span class="a-top"><span class="a-n">${l.id}</span><img alt="" src="${icon(ACT_ICON[l.id - 1])}"></span>
-      <b>${t(l.title)}</b><span class="a-learn">${t(l.learn)}</span>${d && st ? `<span class="a-score">${scoreLine(st)}</span>` : ''}
-      <span class="a-go">${d ? t('✓ Done · Try again') : t('Start ›')}</span></button>`; }).join('');
+  $('#method-line').innerHTML = `${t('Each activity:')} ` + ['Predict', 'Do', 'Observe', 'Explain'].map((k, i) => `<b class="m-${STEP_COL[i]}">${t(k)}</b>`).join(' <i>→</i> ');
+  $('#acts').innerHTML = LEVELS.map(l => { const d = !!progress.done[l.id], isNext = nxt && nxt.id === l.id;
+    return `<button class="act${d ? ' done' : ''}${isNext ? ' next' : ''}" data-id="${l.id}" aria-label="${t('Activity {0}', l.id)}: ${t(l.title)}${d ? ', ' + t('Done') : ''}">
+      <img alt="" src="${icon(ACT_ICON[l.id - 1])}">${d ? `<span class="a-badge done">✓ ${t('Done')}</span>` : isNext ? `<span class="a-badge next">${t('Next')}</span>` : ''}
+      <b>${t(l.title)}</b><span class="a-learn">${t(l.learn)}</span></button>`; }).join('');
   $('#acts').querySelectorAll('.act').forEach(b => b.addEventListener('click', () => { sound.unlock(); sound.tap(); startLevel(+b.dataset.id); }));
-  $('#home-count').textContent = all ? t('All 4 activities complete. Well done!') : t('{0} of {1} activities done', doneN, LEVELS.length);
+  $('#home-count').textContent = all ? t('All 4 activities complete. Well done!') : doneN ? t('{0} of {1} activities done', doneN, LEVELS.length) : ''; // nothing to count yet: say nothing
   const btn = $('#home-start'); btn.textContent = all ? t('Start again from 1 ›') : doneN ? t('Continue: Activity {0} ›', nxt.id) : t('Start Activity 1 ›');
   btn.onclick = () => { sound.unlock(); sound.tap(); sendGameEvent('explorationActivityStarted', {}); startLevel((nxt || LEVELS[0]).id); };
-  $('#btn-lang').textContent = lang === 'hi' ? 'English' : 'हिंदी';
+  $('#btn-lang').dataset.on = lang;
   gsap.from('#acts .act', { y: 16, opacity: 0, stagger: 0.06, duration: 0.4, clearProps: 'transform,opacity' });
   if (finished) { sendGameEvent('explorationActivityCompleted', {}); speak(SAY.allDone); }
 }
@@ -404,15 +405,16 @@ $('#btn-back').addEventListener('click', back);
 $('#btn-reset').addEventListener('click', () => { sound.tap(); startLevel(L.id); });
 $('#btn-current').addEventListener('click', e => { sound.tap(); board.showCurrent = !board.showCurrent; e.currentTarget.setAttribute('aria-pressed', board.showCurrent); syncLegend(); });
 $('#btn-lang').addEventListener('click', () => { sound.tap(); voice.stop(); progress.lang = lang === 'hi' ? 'en' : 'hi'; save(); setLang(progress.lang); syncToggles(); openHome(); });
-document.querySelectorAll('.btn-voice').forEach(b => b.addEventListener('click', () => { voice.on = !voice.on; progress.voice = voice.on; save(); if (!voice.on) voice.stop(); syncToggles(); sound.tap(); }));
-document.querySelectorAll('.btn-sfx').forEach(b => b.addEventListener('click', () => { sound.on = !sound.on; progress.sfx = sound.on; save(); syncToggles(); sound.tap(); }));
-function syncToggles() { document.querySelectorAll('.btn-voice').forEach(b => { b.setAttribute('aria-pressed', voice.on); b.title = t(voice.on ? 'Voice on' : 'Voice off'); }); document.querySelectorAll('.btn-sfx').forEach(b => { b.setAttribute('aria-pressed', sound.on); b.title = t(sound.on ? 'Sounds on' : 'Sounds off'); }); }
+// One speaker button: voice and sound effects together.
+document.querySelectorAll('.btn-voice').forEach(b => b.addEventListener('click', () => { voice.on = !voice.on; sound.on = voice.on; progress.voice = voice.on; progress.sfx = sound.on; save(); if (!voice.on) voice.stop(); syncToggles(); sound.tap(); }));
+function syncToggles() { document.querySelectorAll('.btn-voice').forEach(b => { b.setAttribute('aria-pressed', voice.on); b.title = t(voice.on ? 'Sound on' : 'Sound off'); }); }
 syncToggles();
 // Back: from an activity to the list of activities. Hosts can call window.__luv.back().
 function back() { sound.tap(); voice.stop(); run++; waits.forEach(w => w.reject && w.reject('cancel')); waits = []; closeCard(); $('#understand').hidden = true; if (!$('#s-play').hidden) openHome(); }
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#teacher').hidden) $('#teacher').hidden = true; else back(); } if ((e.key === 't' || e.key === 'T') && !e.target.closest('input')) teacher();
   if ((e.key === 'q' || e.key === 'Q') && !e.target.closest('input')) { if ($('#teacher').hidden) teacher(); else $('#teacher').hidden = true; } });
-// QA: corner button (and the Q key) opens the jump panel on any screen.
+// QA: the corner button shows only for teachers (?teacher=1 in the link); the Q/T keys and holding the title always work.
+if (new URLSearchParams(location.search).has('teacher')) $('#qa-btn').hidden = false;
 $('#qa-btn').addEventListener('click', e => { e.stopPropagation(); if ($('#teacher').hidden) teacher(); else $('#teacher').hidden = true; });
 // ---------- full screen ----------
 const fsOK = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
